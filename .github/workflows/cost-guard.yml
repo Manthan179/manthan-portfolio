@@ -1,0 +1,72 @@
+name: cost-guard
+# Hard-ish stop for the Oracle bill. Every 6 hours: read month-to-date cost from
+# the OCI Usage API; at $5 or more, stop every running instance and fail the run
+# (GitHub emails the owner). Everything in the lab is Always Free, so this should
+# never fire; it exists in case something billable appears by mistake.
+# Runs as the least-privilege "cost-guard" OCI user (lab/infra/terraform/costguard.tf).
+on:
+  schedule: [{ cron: "17 */6 * * *" }]
+  workflow_dispatch:
+    inputs:
+      threshold_usd:
+        description: "Stop servers at or above this month-to-date cost (USD)"
+        default: "5"
+permissions:
+  contents: read
+concurrency:
+  group: cost-guard
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      THRESHOLD: ${{ inputs.threshold_usd || '5' }}
+      OCI_CLI_SUPPRESS_FILE_PERMISSIONS_WARNING: "True"
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12" }
+      - name: Install OCI CLI
+        run: pip install --quiet oci-cli
+      - name: Configure credentials
+        env:
+          KEY: ${{ secrets.OCI_CG_KEY }}
+          USER_OCID: ${{ secrets.OCI_CG_USER }}
+          FINGERPRINT: ${{ secrets.OCI_CG_FINGERPRINT }}
+          TENANCY: ${{ secrets.OCI_CG_TENANCY }}
+          REGION: ${{ secrets.OCI_CG_REGION }}
+        run: |
+          mkdir -p ~/.oci && umask 077
+          printf '%s\n' "$KEY" > ~/.oci/key.pem
+          printf '[DEFAULT]\nuser=%s\nfingerprint=%s\ntenancy=%s\nregion=%s\nkey_file=~/.oci/key.pem\n' \
+            "$USER_OCID" "$FINGERPRINT" "$TENANCY" "$REGION" > ~/.oci/config
+          echo "TENANCY=$TENANCY" >> "$GITHUB_ENV"
+      - name: Month-to-date cost
+        id: cost
+        run: |
+          start=$(date -u +%Y-%m-01T00:00:00Z)
+          end=$(date -u -d tomorrow +%Y-%m-%dT00:00:00Z)
+          oci usage-api usage-summary request-summarized-usages \
+            --tenant-id "$TENANCY" --granularity MONTHLY --query-type COST \
+            --time-usage-started "$start" --time-usage-ended "$end" > usage.json
+          cost=$(python3 -c "import json;print(round(sum((i.get('computed-amount') or 0) for i in json.load(open('usage.json'))['data']['items']),2))")
+          echo "cost=$cost" >> "$GITHUB_OUTPUT"
+          echo "### Month-to-date cost: \$$cost (stop threshold \$$THRESHOLD)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Stop all running instances if over threshold
+        env:
+          COST: ${{ steps.cost.outputs.cost }}
+        run: |
+          if ! python3 -c "import os,sys;sys.exit(0 if float(os.environ['COST'])>=float(os.environ['THRESHOLD']) else 1)"; then
+            echo "Under threshold: nothing to do."; exit 0
+          fi
+          compartments=$(oci iam compartment list -c "$TENANCY" --compartment-id-in-subtree true --all --query 'data[].id' --raw-output | python3 -c "import sys,json;print(' '.join(json.load(sys.stdin) or []))")
+          for c in "$TENANCY" $compartments; do
+            ids=$(oci compute instance list -c "$c" --lifecycle-state RUNNING --all --query 'data[].id' --raw-output 2>/dev/null | python3 -c "import sys,json;d=sys.stdin.read().strip();print(' '.join(json.loads(d)) if d else '')")
+            for id in $ids; do
+              echo "Stopping $id"
+              oci compute instance action --instance-id "$id" --action STOP >/dev/null
+              echo "- stopped \`$id\`" >> "$GITHUB_STEP_SUMMARY"
+            done
+          done
+          echo "::error::Month-to-date cost reached the threshold; all running instances were stopped."
+          exit 1
