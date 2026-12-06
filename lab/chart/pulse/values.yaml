@@ -3,8 +3,8 @@ replicaCount: 3
 image:
   repository: ghcr.io/manthan179/pulse
   # CI rewrites these two lines on every merge to main (GitOps: a deploy is a commit).
-  tag: "dev"
-  commit: "local"
+  tag: "2026.12.06-b86d277"
+  commit: "b86d277"
   pullPolicy: IfNotPresent
 
 allowedOrigins: "*"
