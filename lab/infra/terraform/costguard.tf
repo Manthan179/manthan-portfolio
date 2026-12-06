@@ -35,6 +35,7 @@ resource "oci_identity_policy" "costguard" {
   statements = [
     "Allow group cost-guard to read usage-reports in tenancy",
     "Allow group cost-guard to use instances in tenancy",
+    "Allow group cost-guard to inspect compartments in tenancy",
   ]
   freeform_tags = local.tags
 }
