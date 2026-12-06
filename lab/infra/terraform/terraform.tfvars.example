@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. See docs/SETUP.md.
+tenancy_ocid          = "ocid1.tenancy.oc1..xxxx"
+user_ocid             = "ocid1.user.oc1..xxxx"
+fingerprint           = "aa:bb:..."
+private_key_path      = "~/.oci/oci_api_key.pem"
+admin_cidr            = "203.0.113.7/32"
+budget_alert_email    = "manthan7393@gmail.com"
+cloudflare_account_id = "xxxx"

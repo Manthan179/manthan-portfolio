@@ -1,0 +1,7 @@
+# Copy to backend.hcl (git-ignored), then: terraform init -backend-config=backend.hcl
+bucket    = "tf-state-portfolio"
+namespace = "your-object-storage-namespace"
+key       = "lab/terraform.tfstate"
+region    = "ca-toronto-1"
+auth      = "APIKey"
+config_file_profile = "DEFAULT"

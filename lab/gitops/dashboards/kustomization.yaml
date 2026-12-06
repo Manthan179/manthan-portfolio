@@ -1,0 +1,6 @@
+configMapGenerator:
+  - name: dashboard-pulse
+    files: [pulse.json]
+    options:
+      labels: { grafana_dashboard: "1" }
+      disableNameSuffixHash: true

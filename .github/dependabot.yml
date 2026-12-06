@@ -1,0 +1,7 @@
+version: 2
+updates:
+  - { package-ecosystem: github-actions, directory: /, schedule: { interval: monthly } }
+  - { package-ecosystem: pip, directory: /lab/app, schedule: { interval: monthly } }
+  - { package-ecosystem: docker, directory: /lab/app, schedule: { interval: monthly } }
+  - { package-ecosystem: terraform, directory: /lab/infra/terraform, schedule: { interval: monthly } }
+  - { package-ecosystem: npm, directory: /site, schedule: { interval: monthly } }

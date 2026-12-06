@@ -1,0 +1,68 @@
+---
+import "../styles/global.css";
+interface Props { title?: string; description?: string; current?: string }
+const {
+  title = "Manthan Prajapati, DevOps / SRE engineer",
+  description = "DevOps and SRE engineer in Montreal. 2.5 years running production systems on Linux and AWS, including a hospital oncology system at CHUM. This site runs on a live Kubernetes lab you can poke at.",
+  current = "",
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const nav = [
+  { href: "/#live", label: "Live lab", key: "live" },
+  { href: "/#work", label: "Work", key: "work" },
+  { href: "/#skills", label: "Skills", key: "skills", optional: true },
+  { href: "/work/this-site/", label: "How it's built", key: "how" },
+  { href: "/#contact", label: "Contact", key: "contact" },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#fbfbfa" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/og.png", Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org", "@type": "Person", name: "Manthan Prajapati",
+      jobTitle: "DevOps Engineer", address: { "@type": "PostalAddress", addressLocality: "Montreal", addressRegion: "QC", addressCountry: "CA" },
+      email: "mailto:manthan7393@gmail.com", url: Astro.site?.toString(),
+      sameAs: ["https://www.linkedin.com/in/manthanprajapati17", "https://github.com/Manthan179"],
+    })} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">Manthan Prajapati</a>
+        <nav class="site-nav" aria-label="Main">
+          {nav.map((n) => (
+            <a href={n.href} class={n.optional ? "optional" : undefined} aria-current={current === n.key ? "page" : undefined}>{n.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>Manthan Prajapati · Montreal, QC</span>
+        <ul>
+          <li><a href="mailto:manthan7393@gmail.com">manthan7393@gmail.com</a></li>
+          <li><a href="https://www.linkedin.com/in/manthanprajapati17">LinkedIn</a></li>
+          <li><a href="https://github.com/Manthan179/manthan-portfolio">Source code</a></li>
+          <li><a href="/resume.pdf">Resume (PDF)</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

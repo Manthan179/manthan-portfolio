@@ -1,0 +1,113 @@
+---
+import Case from "../../layouts/Case.astro";
+const frontmatter = {
+  title: "This site: a Kubernetes lab you can break",
+  summary: "The portfolio's live panel is served by a small API on a k3s cluster I built on a free Oracle Cloud server: Terraform for the infrastructure, Ansible for the server, GitHub Actions and Argo CD for delivery, and Prometheus, Grafana and Loki for observability, with a written SLO.",
+  role: "Built it end to end as a personal project to practise, in public, the tools my day job doesn't use yet (Kubernetes, GitOps, Prometheus).",
+  stack: "Terraform, Ansible, k3s (Kubernetes), Helm, Argo CD, GitHub Actions, GHCR, Trivy, Prometheus, Alertmanager, Grafana, Loki, Alloy, Cloudflare Tunnel, Python / FastAPI, Astro",
+};
+const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
+---
+<Case frontmatter={frontmatter}>
+  <h2>Why build it</h2>
+  <p>At work I run production on AWS and on hospital servers, but Kubernetes and Prometheus weren't part of those systems. Reading about them isn't the same as running them. So this site runs on a real cluster, the code is public, and anyone can break it and watch what happens.</p>
+
+  <h2>Architecture</h2>
+  <figure>
+    <svg viewBox="0 0 760 470" role="img" aria-labelledby="arch-t arch-d" style="width:100%;height:auto;font-family:var(--font)">
+      <title id="arch-t">Architecture of the lab</title>
+      <desc id="arch-d">Visitors load the static site from GitHub Pages. The site calls api.manthanprajapati.dev, which Cloudflare routes through an outbound tunnel into the k3s cluster on an Oracle Cloud server. Inside, the pulse API runs as three pods, scraped by Prometheus, with logs collected by Alloy into Loki and dashboards in Grafana. GitHub Actions builds images to GHCR and commits the new tag; Argo CD syncs the cluster from git. Terraform creates the server and Cloudflare configuration; Ansible configures the server.</desc>
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5d6673"/></marker>
+      </defs>
+      <style is:inline>
+        .bx{fill:#fff;stroke:#c9ced5;stroke-width:1.2}
+        .hl{fill:#e8f1fb;stroke:#0b5cad}
+        .cl{fill:#f6f7f8;stroke:#9aa3ad;stroke-dasharray:5 4}
+        .t{font-size:13px;fill:#14181f;font-weight:600}
+        .s{font-size:11px;fill:#5d6673}
+        .ln{stroke:#5d6673;stroke-width:1.3;fill:none;marker-end:url(#ar)}
+        .dl{stroke:#5d6673;stroke-width:1.2;fill:none;stroke-dasharray:4 3;marker-end:url(#ar)}
+      </style>
+      <!-- visitors -->
+      <rect class="bx" x="20" y="20" width="150" height="54" rx="8"/><text class="t" x="95" y="43" text-anchor="middle">Visitor's browser</text><text class="s" x="95" y="60" text-anchor="middle">recruiter or engineer</text>
+      <rect class="bx" x="240" y="20" width="170" height="54" rx="8"/><text class="t" x="325" y="43" text-anchor="middle">GitHub Pages</text><text class="s" x="325" y="60" text-anchor="middle">static site (Astro)</text>
+      <rect class="bx" x="20" y="130" width="150" height="54" rx="8"/><text class="t" x="95" y="153" text-anchor="middle">Cloudflare</text><text class="s" x="95" y="170" text-anchor="middle">DNS · TLS · rate limit</text>
+      <path class="ln" d="M170 47H238"/>
+      <path class="ln" d="M95 74V128"/><text class="s" x="102" y="105">api / grafana</text>
+      <!-- cluster -->
+      <rect class="cl" x="230" y="110" width="510" height="230" rx="12"/>
+      <text class="s" x="244" y="130">Oracle Cloud free tier · 1 ARM VM (4 cores, 24 GB) · k3s · no inbound HTTP ports</text>
+      <rect class="bx" x="250" y="145" width="120" height="50" rx="8"/><text class="t" x="310" y="167" text-anchor="middle">cloudflared</text><text class="s" x="310" y="183" text-anchor="middle">outbound tunnel</text>
+      <path class="ln" d="M170 165H248"/>
+      <rect class="bx hl" x="410" y="145" width="140" height="50" rx="8"/><text class="t" x="480" y="167" text-anchor="middle">pulse API × 3</text><text class="s" x="480" y="183" text-anchor="middle">FastAPI pods</text>
+      <path class="ln" d="M370 170H408"/>
+      <rect class="bx" x="590" y="145" width="130" height="50" rx="8"/><text class="t" x="655" y="167" text-anchor="middle">Argo CD</text><text class="s" x="655" y="183" text-anchor="middle">syncs from git</text>
+      <rect class="bx" x="410" y="225" width="140" height="50" rx="8"/><text class="t" x="480" y="247" text-anchor="middle">Prometheus</text><text class="s" x="480" y="263" text-anchor="middle">metrics · SLO rules</text>
+      <path class="ln" d="M480 223V197"/>
+      <rect class="bx" x="590" y="225" width="130" height="50" rx="8"/><text class="t" x="655" y="247" text-anchor="middle">Alertmanager</text><text class="s" x="655" y="263" text-anchor="middle">email alerts</text>
+      <path class="ln" d="M550 250H588"/>
+      <rect class="bx" x="250" y="225" width="120" height="50" rx="8"/><text class="t" x="310" y="247" text-anchor="middle">Grafana</text><text class="s" x="310" y="263" text-anchor="middle">public, read-only</text>
+      <path class="ln" d="M408 250H372"/>
+      <rect class="bx" x="250" y="285" width="120" height="40" rx="8"/><text class="t" x="310" y="310" text-anchor="middle">Loki ← Alloy</text>
+      <path class="ln" d="M310 283V277"/>
+      <rect class="bx" x="410" y="285" width="310" height="40" rx="8"/><text class="s" x="565" y="309" text-anchor="middle">kube-state-metrics · node-exporter · NetworkPolicy · RBAC</text>
+      <!-- delivery -->
+      <rect class="bx" x="20" y="390" width="160" height="58" rx="8"/><text class="t" x="100" y="413" text-anchor="middle">GitHub repo</text><text class="s" x="100" y="430" text-anchor="middle">code · chart · IaC</text>
+      <rect class="bx" x="230" y="390" width="190" height="58" rx="8"/><text class="t" x="325" y="413" text-anchor="middle">GitHub Actions</text><text class="s" x="325" y="430" text-anchor="middle">test · scan · build · tag commit</text>
+      <rect class="bx" x="470" y="390" width="120" height="58" rx="8"/><text class="t" x="530" y="413" text-anchor="middle">GHCR</text><text class="s" x="530" y="430" text-anchor="middle">ARM64 images</text>
+      <rect class="bx" x="620" y="390" width="120" height="58" rx="8"/><text class="t" x="680" y="413" text-anchor="middle">Terraform</text><text class="s" x="680" y="430" text-anchor="middle">+ Ansible</text>
+      <path class="ln" d="M180 419H228"/>
+      <path class="ln" d="M420 419H468"/>
+      <path class="dl" d="M100 390V360H655V197"/><text class="s" x="390" y="355">Argo CD pulls desired state</text>
+      <path class="dl" d="M680 390V342"/>
+    </svg>
+    <figcaption class="muted">Solid arrows: requests and data. Dashed: control (GitOps sync, provisioning).</figcaption>
+  </figure>
+
+  <h2>How a change reaches production</h2>
+  <ol>
+    <li>I push to <code>main</code>. <a href={`${repo}/.github/workflows/ci.yml`}>CI</a> runs the tests, lints every layer (Python, Dockerfile, Helm, Terraform, Ansible), validates the Kubernetes manifests against their schema and scans for misconfigurations and leaked secrets.</li>
+    <li>If the app changed, the <a href={`${repo}/.github/workflows/release.yml`}>release workflow</a> builds the image, scans it with Trivy (a fixable HIGH or CRITICAL vulnerability blocks the release), pushes a multi-architecture image with an SBOM, and <strong>commits the new image tag to git</strong>.</li>
+    <li>Argo CD sees the commit and rolls out the new version: one pod at a time, never below three ready.</li>
+  </ol>
+  <p>CI never holds credentials for the cluster. The deploy <em>is</em> a git commit, so every release is reviewable and rolling back is <code>git revert</code>.</p>
+
+  <h2>Observability and the SLO</h2>
+  <ul>
+    <li><strong>SLO:</strong> 99.5 % of requests succeed over 7 days, and p95 latency stays under 300 ms.</li>
+    <li><strong>Alerts</strong> use <a href={`${repo}/lab/chart/pulse/templates/prometheusrule.yaml`}>multi-window burn rates</a> (the Google SRE workbook method), so a short blip doesn't page but a fast burn does. Alerts are emailed by Alertmanager. Each one links to a <a href={`${repo}/docs/runbooks/pulse.md`}>runbook</a>.</li>
+    <li><strong>Logs</strong> are structured JSON, collected by Alloy into Loki and shown next to the metrics in the <a href="https://grafana.manthanprajapati.dev">public dashboard</a>.</li>
+    <li><strong>Outside-in check:</strong> a scheduled <a href={`${repo}/.github/workflows/synthetic.yml`}>GitHub Actions probe</a> hits the site, the API and Grafana every 15 minutes. Prometheus can't notice when the tunnel or DNS is broken, but the probe can.</li>
+  </ul>
+
+  <h2>Security decisions</h2>
+  <ul>
+    <li><strong>No open web ports.</strong> Traffic arrives through an outbound Cloudflare Tunnel. The firewall allows SSH from one address only, with keys only and fail2ban.</li>
+    <li><strong>The "Delete a pod" button is fenced in:</strong>
+      <ul>
+        <li>its ServiceAccount may only list and delete pods, only in its own namespace</li>
+        <li>it refuses while any pod is still recovering, and has a cooldown</li>
+        <li>Cloudflare rate-limits it at the edge</li>
+        <li>a NetworkPolicy lets only the tunnel and Prometheus reach the pods</li>
+      </ul>
+    </li>
+    <li><strong>Containers</strong> run as non-root with a read-only filesystem and no Linux capabilities. Kubernetes secrets are encrypted at rest and API calls go to an audit log.</li>
+    <li><strong>Grafana</strong> is view-only for everyone. The login form is disabled on the internet; admin access goes through <code>kubectl port-forward</code>.</li>
+    <li><strong>Secrets never touch git:</strong> they're created by Ansible from an encrypted vault file. CI runs gitleaks on every push, and every GitHub Action is pinned to a commit SHA.</li>
+  </ul>
+
+  <h2>Cost: $0 a month</h2>
+  <p>Oracle Cloud's always-free ARM server, GitHub Pages and Actions, GHCR and Cloudflare's free plan. The domain is the only expense. A Terraform-managed <strong>budget alert emails me at the first dollar</strong> of spend, in case a change ever leaves the free tier.</p>
+
+  <h2>Run it yourself</h2>
+  <p><code>scripts/local-lab.sh</code> in the repository builds the same stack on a laptop with kind, using the same chart and monitoring values.</p>
+
+  <h2>Trade-offs I'd call out</h2>
+  <ul>
+    <li><strong>One node is a single point of failure.</strong> Pods heal; the server doesn't. That's acceptable for a free demo, and the site shows a clear offline message if the lab is down. The fix is more nodes in another availability domain, which would leave the free tier.</li>
+    <li><strong>k3s instead of a managed Kubernetes service</strong>, because managed control planes cost money. The Kubernetes objects are the same.</li>
+    <li><strong>The static site is outside the cluster</strong> on purpose: the first impression should never depend on my lab being up.</li>
+  </ul>
+  <p>Decision records are in <a href={`${repo}/docs/adr`}>docs/adr</a>.</p>
+</Case>

@@ -1,0 +1,8 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pulse
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels: {{- include "pulse.selector" . | nindent 6 }}

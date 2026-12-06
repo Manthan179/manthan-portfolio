@@ -1,0 +1,24 @@
+replicaCount: 3
+
+image:
+  repository: ghcr.io/manthan179/pulse
+  # CI rewrites these two lines on every merge to main (GitOps: a deploy is a commit).
+  tag: "dev"
+  commit: "local"
+  pullPolicy: IfNotPresent
+
+allowedOrigins: "*"
+prometheusUrl: "http://kube-prometheus-stack-prometheus.monitoring.svc:9090"
+chaosCooldownSeconds: 30
+
+resources:
+  requests: { cpu: 50m, memory: 96Mi }
+  limits: { memory: 192Mi }
+
+service:
+  port: 80
+
+serviceMonitor:
+  enabled: true
+  labels:
+    release: kube-prometheus-stack

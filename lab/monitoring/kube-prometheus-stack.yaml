@@ -1,0 +1,104 @@
+# Sized for one 4-core / 24 GB ARM node (Oracle Cloud free tier).
+fullnameOverride: kube-prometheus-stack
+
+# k3s runs these inside the k3s binary; there is nothing separate to scrape.
+kubeEtcd: { enabled: false }
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeProxy: { enabled: false }
+
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    retentionSize: 8GB
+    scrapeInterval: 30s
+    # Pick up ServiceMonitors and rules from every namespace, not only this release.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 200m, memory: 1Gi }
+      limits: { memory: 3Gi }
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources: { requests: { storage: 10Gi } }
+
+alertmanager:
+  alertmanagerSpec:
+    # SMTP password comes from a Secret that Ansible creates (Gmail app password).
+    secrets: [alertmanager-smtp]
+    resources:
+      requests: { cpu: 10m, memory: 64Mi }
+  config:
+    global:
+      smtp_smarthost: smtp.gmail.com:587
+      smtp_from: manthan7393@gmail.com
+      smtp_auth_username: manthan7393@gmail.com
+      smtp_auth_password_file: /etc/alertmanager/secrets/alertmanager-smtp/password
+      smtp_require_tls: true
+    route:
+      receiver: email
+      group_by: [alertname]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 12h
+      routes:
+        - receiver: "null"
+          matchers: ['alertname =~ "Watchdog|InfoInhibitor"']
+    receivers:
+      - name: "null"
+      - name: email
+        email_configs:
+          - to: manthan7393@gmail.com
+            send_resolved: true
+    inhibit_rules:
+      - source_matchers: ['severity = "page"']
+        target_matchers: ['severity = "ticket"']
+        equal: [alertname]
+
+grafana:
+  # Anyone can view; nobody can log in from the internet. Admin access goes
+  # through `kubectl port-forward` only.
+  grafana.ini:
+    server:
+      root_url: https://grafana.manthanprajapati.dev
+    auth:
+      disable_login_form: true
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
+    users:
+      viewers_can_edit: false
+    dashboards:
+      default_home_dashboard_path: /tmp/dashboards/pulse.json
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: ALL
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      uid: loki
+      url: http://loki.monitoring.svc:3100
+      access: proxy
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }
+
+kube-state-metrics:
+  resources:
+    requests: { cpu: 10m, memory: 64Mi }
+
+prometheus-node-exporter:
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }

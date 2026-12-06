@@ -1,0 +1,21 @@
+# Secrets and local state: never commit
+*.tfstate
+*.tfstate.*
+.terraform/
+terraform.tfvars
+backend.hcl
+lab/ansible/inventory.ini
+lab/ansible/group_vars/lab/vault.yml
+*.pem
+.env*
+# Build output
+node_modules/
+site/dist/
+site/.astro/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.DS_Store
+.claude/
+private/
