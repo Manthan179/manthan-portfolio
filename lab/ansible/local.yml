@@ -1,0 +1,15 @@
+# Self-configuration on first boot, run by ansible-pull from cloud-init
+# (lab/infra/terraform/cloud-init.yaml.tftpl). No inbound SSH needed.
+#   ansible-pull -U <repo> -i localhost, lab/ansible/local.yml -e @/etc/portfolio-lab/secrets.yml
+- name: Configure this server as a single-node k3s lab and hand over to Argo CD
+  hosts: localhost
+  connection: local
+  become: true
+  vars_files:
+    - group_vars/lab/main.yml
+  vars:
+    ansible_host: "{{ ansible_default_ipv4.address }}"
+  roles:
+    - base
+    - k3s
+    - bootstrap

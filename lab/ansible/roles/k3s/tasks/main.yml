@@ -11,6 +11,19 @@
     mode: "0600"
   notify: Restart k3s
 
+- name: Audit policy (log who changed what, metadata only)
+  ansible.builtin.copy:
+    dest: /etc/rancher/k3s/audit-policy.yaml
+    content: |
+      apiVersion: audit.k8s.io/v1
+      kind: Policy
+      rules:
+        - level: None
+          verbs: [get, list, watch]
+        - level: Metadata
+    mode: "0600"
+  notify: Restart k3s
+
 - name: Check installed k3s version
   ansible.builtin.command: k3s --version
   register: k3s_installed_version

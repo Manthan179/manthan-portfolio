@@ -2,9 +2,9 @@ data "oci_identity_availability_domains" "ads" {
   compartment_id = var.tenancy_ocid
 }
 
-# Two Always Free AMD micro VMs (1 OCPU burstable, 1 GB RAM each): k3s server + agent.
-# Chosen because Always Free ARM capacity in ca-montreal-1 was exhausted when the
-# lab was built (see docs/adr/0005). The ARM node below can be switched on later.
+# Always Free AMD micro VMs (1 GB RAM, 1/8 OCPU burstable). Tried as a fallback when
+# ARM capacity was exhausted; k3s's control plane alone (~425 MB) left them swapping,
+# so they're off by default (docs/adr/0005). Kept for small non-Kubernetes uses.
 data "oci_core_images" "ubuntu_amd" {
   compartment_id           = local.compartment
   operating_system         = "Canonical Ubuntu"
@@ -15,7 +15,7 @@ data "oci_core_images" "ubuntu_amd" {
 }
 
 resource "oci_core_instance" "node" {
-  count               = 2
+  count               = var.micro_count
   compartment_id      = local.compartment
   availability_domain = data.oci_identity_availability_domains.ads.availability_domains[0].name
   display_name        = "k3s-micro-${count.index}"
@@ -85,12 +85,26 @@ resource "oci_core_instance" "k3s" {
     hostname_label   = "k3sarm"
   }
 
+  # The server configures itself on first boot (cloud-init + ansible-pull), so no
+  # one needs to SSH in. Secrets ride in user_data, readable only by the account
+  # owner and by root on the VM (docs/adr/0006).
   metadata = {
     ssh_authorized_keys = file(pathexpand(var.ssh_public_key_path))
+    user_data = base64encode(templatefile("${path.module}/cloud-init.yaml.tftpl", {
+      repo_url          = "https://github.com/Manthan179/manthan-portfolio.git"
+      cloudflared_token = data.cloudflare_zero_trust_tunnel_cloudflared_token.lab.token
+      gc_prom_url       = var.gc_prom_url
+      gc_prom_user      = var.gc_prom_user
+      gc_loki_url       = var.gc_loki_url
+      gc_loki_user      = var.gc_loki_user
+      gc_write_token    = var.gc_write_token
+      gc_read_token     = var.gc_read_token
+    }))
   }
 
+  # Neither a new image nor a rotated secret may silently rebuild the server.
   lifecycle {
-    ignore_changes = [source_details[0].source_id]
+    ignore_changes = [source_details[0].source_id, metadata["user_data"]]
   }
 
   freeform_tags = local.tags

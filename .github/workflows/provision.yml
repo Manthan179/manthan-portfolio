@@ -1,0 +1,75 @@
+name: provision
+# Oracle's Always Free ARM capacity comes and goes. Every 30 minutes this asks for
+# the lab server (4 OCPU / 24 GB, then 2 / 12). When Oracle says "Out of host
+# capacity" the run ends quietly; when a server is created it configures itself
+# on first boot (cloud-init + ansible-pull), so nothing here needs SSH.
+# Runs as the least-privilege "lab-deployer" OCI user (lab/infra/account/deployer.tf).
+on:
+  schedule: [{ cron: "7,37 * * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: provision
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: lab/infra/terraform } }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_IN_AUTOMATION: "1"
+      TF_VAR_tenancy_ocid: ${{ secrets.OCI_TENANCY }}
+      TF_VAR_user_ocid: ${{ secrets.OCI_DEPLOY_USER }}
+      TF_VAR_fingerprint: ${{ secrets.OCI_DEPLOY_FINGERPRINT }}
+      TF_VAR_private_key_path: ~/.oci/deployer.pem
+      TF_VAR_admin_cidr: ${{ secrets.ADMIN_CIDR }}
+      TF_VAR_ssh_public_key_path: ~/.ssh/portfolio_lab.pub
+      TF_VAR_cloudflare_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      TF_VAR_gc_prom_url: ${{ vars.GC_PROM_URL }}
+      TF_VAR_gc_prom_user: ${{ vars.GC_PROM_USER }}
+      TF_VAR_gc_loki_url: ${{ vars.GC_LOKI_URL }}
+      TF_VAR_gc_loki_user: ${{ vars.GC_LOKI_USER }}
+      TF_VAR_gc_write_token: ${{ secrets.GC_WRITE_TOKEN }}
+      TF_VAR_gc_read_token: ${{ secrets.GC_READ_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with: { terraform_wrapper: false }
+      - name: Credentials
+        env:
+          KEY: ${{ secrets.OCI_DEPLOY_KEY }}
+          PUBKEY: ${{ secrets.LAB_SSH_PUBKEY }}
+          NAMESPACE: ${{ vars.OCI_STATE_NAMESPACE }}
+        run: |
+          mkdir -p ~/.oci ~/.ssh && umask 077
+          printf '%s\n' "$KEY" > ~/.oci/deployer.pem
+          printf '[DEFAULT]\nuser=%s\nfingerprint=%s\ntenancy=%s\nregion=ca-montreal-1\nkey_file=~/.oci/deployer.pem\n' \
+            "$TF_VAR_user_ocid" "$TF_VAR_fingerprint" "$TF_VAR_tenancy_ocid" > ~/.oci/config
+          printf '%s\n' "$PUBKEY" > ~/.ssh/portfolio_lab.pub
+          printf 'bucket="tf-state-portfolio"\nnamespace="%s"\nkey="lab/terraform.tfstate"\nregion="ca-montreal-1"\nauth="APIKey"\nconfig_file_profile="DEFAULT"\n' "$NAMESPACE" > backend.hcl
+      - run: terraform init -input=false -backend-config=backend.hcl
+      - name: Ask Oracle for the ARM server
+        id: apply
+        run: |
+          for shape in 4:24 2:12; do
+            o=${shape%%:*}; m=${shape##*:}
+            if terraform apply -input=false -auto-approve -no-color \
+                 -var arm_enabled=true -var instance_ocpus="$o" -var instance_memory_gb="$m" > apply.log 2>&1; then
+              echo "result=ok" >> "$GITHUB_OUTPUT"
+              if grep -q "oci_core_instance.k3s\[0\]: Creation complete" apply.log; then
+                echo "### Server created ($o OCPU / $m GB). It is configuring itself; the API should answer in ~15 minutes." >> "$GITHUB_STEP_SUMMARY"
+              else
+                echo "### Server already exists; nothing to do." >> "$GITHUB_STEP_SUMMARY"
+              fi
+              exit 0
+            fi
+            if grep -q "Out of host capacity" apply.log; then
+              echo "No capacity for $o OCPU / $m GB."
+              continue
+            fi
+            grep -E "Error|error" apply.log | head -20
+            exit 1
+          done
+          echo "### No free ARM capacity in ca-montreal-1 right now. Will try again in 30 minutes." >> "$GITHUB_STEP_SUMMARY"

@@ -69,7 +69,7 @@ grafana:
   # no editing. Admin access goes through `kubectl port-forward` only.
   grafana.ini:
     server:
-      root_url: https://grafana.manthanprajapati.com
+      root_url: http://localhost:3000
     auth:
       disable_login_form: true
       disable_signout_menu: true
