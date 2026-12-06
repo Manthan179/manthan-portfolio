@@ -13,7 +13,7 @@ spec:
     path: lab/chart/pulse
     helm:
       valuesObject:
-        allowedOrigins: "https://manthanprajapati.dev,http://localhost:4321"
+        allowedOrigins: "https://manthanprajapati.dev,https://manthan179.github.io,http://localhost:4321"
   destination:
     server: https://kubernetes.default.svc
     namespace: pulse

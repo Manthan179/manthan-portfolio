@@ -19,7 +19,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm, cache-dependency-path: site/package-lock.json }
-      - run: npm ci && npm run build
+      # Repository variable CUSTOM_DOMAIN (e.g. manthanprajapati.dev) switches the site
+      # from https://<owner>.github.io/<repo>/ to the domain root.
+      - name: Build
+        env:
+          CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          if [ -n "$CUSTOM_DOMAIN" ]; then
+            export SITE_URL="https://$CUSTOM_DOMAIN" SITE_BASE="/"
+          else
+            export SITE_URL="https://$(echo "$OWNER" | tr '[:upper:]' '[:lower:]').github.io" SITE_BASE="/$REPO/"
+          fi
+          npm ci && npm run build
+          if [ -n "$CUSTOM_DOMAIN" ]; then echo "$CUSTOM_DOMAIN" > dist/CNAME; fi
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with: { path: site/dist }
   deploy:
