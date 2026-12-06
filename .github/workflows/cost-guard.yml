@@ -59,14 +59,17 @@ jobs:
           if ! python3 -c "import os,sys;sys.exit(0 if float(os.environ['COST'])>=float(os.environ['THRESHOLD']) else 1)"; then
             echo "Under threshold: nothing to do."; exit 0
           fi
-          compartments=$(oci iam compartment list -c "$TENANCY" --compartment-id-in-subtree true --all --query 'data[].id' --raw-output | python3 -c "import sys,json;print(' '.join(json.load(sys.stdin) or []))")
+          # The CLI prints nothing (not "[]") when a list is empty.
+          ids_of() { python3 -c "import sys,json;d=sys.stdin.read().strip();print(' '.join(json.loads(d)) if d else '')"; }
+          compartments=$(oci iam compartment list -c "$TENANCY" --compartment-id-in-subtree true --all --query 'data[].id' --raw-output | ids_of)
           for c in "$TENANCY" $compartments; do
-            ids=$(oci compute instance list -c "$c" --lifecycle-state RUNNING --all --query 'data[].id' --raw-output 2>/dev/null | python3 -c "import sys,json;d=sys.stdin.read().strip();print(' '.join(json.loads(d)) if d else '')")
+            ids=$(oci compute instance list -c "$c" --lifecycle-state RUNNING --all --query 'data[].id' --raw-output | ids_of)
             for id in $ids; do
               echo "Stopping $id"
               oci compute instance action --instance-id "$id" --action STOP >/dev/null
               echo "- stopped \`$id\`" >> "$GITHUB_STEP_SUMMARY"
             done
           done
-          echo "::error::Month-to-date cost reached the threshold; all running instances were stopped."
+          stopped=$(grep -c '^- stopped' "$GITHUB_STEP_SUMMARY" || true)
+          echo "::error::Month-to-date cost reached the threshold; stopped $stopped running instance(s)."
           exit 1
