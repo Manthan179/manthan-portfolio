@@ -58,7 +58,7 @@ jobs:
       - name: ansible-lint (production profile)
         run: |
           cp inventory.ini.example inventory.ini
-          printf 'vault_cloudflared_token: x\nvault_grafana_admin_password: x\nvault_smtp_password: x\n' > group_vars/lab/vault.yml
+          cp group_vars/lab/vault.yml.example group_vars/lab/vault.yml
           ansible-lint site.yml
 
   security:

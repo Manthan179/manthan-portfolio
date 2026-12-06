@@ -1,9 +1,22 @@
-# Takes a fresh Ubuntu server to a running, GitOps-managed k3s cluster.
+# Takes two fresh Ubuntu servers to a GitOps-managed k3s cluster.
 #   ansible-playbook site.yml --ask-vault-pass
-- name: Harden the server, install k3s, hand over to Argo CD
+- name: Harden every node
   hosts: lab
   become: true
-  roles:
-    - base
-    - k3s
-    - bootstrap
+  roles: [base]
+
+- name: Install the k3s server (control plane)
+  hosts: server
+  become: true
+  roles: [k3s]
+
+- name: Join the k3s agent
+  hosts: agent
+  become: true
+  roles: [k3s_agent]
+
+- name: Hand over to Argo CD
+  hosts: server
+  become: true
+  roles: [bootstrap]
+  tags: [bootstrap]

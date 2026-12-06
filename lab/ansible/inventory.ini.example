@@ -1,3 +1,14 @@
-# Copy to inventory.ini (git-ignored). The IP comes from `terraform output server_public_ip`.
-[lab]
-k3s ansible_host=203.0.113.10 ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/portfolio_lab
+# Copy to inventory.ini (git-ignored). IPs come from `terraform output node_public_ips`.
+[server]
+k3s0 ansible_host=203.0.113.10
+
+[agent]
+k3s1 ansible_host=203.0.113.11
+
+[lab:children]
+server
+agent
+
+[lab:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=~/.ssh/portfolio_lab

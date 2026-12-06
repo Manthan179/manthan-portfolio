@@ -16,7 +16,7 @@
 - name: Create namespaces for secrets
   ansible.builtin.shell: |
     set -o pipefail
-    for ns in cloudflared monitoring; do
+    for ns in cloudflared monitoring pulse; do
       k3s kubectl create namespace "$ns" --dry-run=client -o yaml | k3s kubectl apply -f -
     done
   args:
@@ -32,8 +32,17 @@
     executable: /bin/bash
   loop:
     - { ns: cloudflared, name: cloudflared-token, args: "--from-literal=token={{ vault_cloudflared_token }}" }
-    - { ns: monitoring, name: grafana-admin, args: "--from-literal=admin-user=admin --from-literal=admin-password={{ vault_grafana_admin_password }}" }
-    - { ns: monitoring, name: alertmanager-smtp, args: "--from-literal=password={{ vault_smtp_password }}" }
+    # Alloy: write-only token for Grafana Cloud metrics and logs.
+    - ns: monitoring
+      name: grafana-cloud
+      args: >-
+        --from-literal=GC_PROM_URL={{ vault_gc_prom_url }}
+        --from-literal=GC_PROM_USER={{ vault_gc_prom_user }}
+        --from-literal=GC_LOKI_URL={{ vault_gc_loki_url }}
+        --from-literal=GC_LOKI_USER={{ vault_gc_loki_user }}
+        --from-literal=GC_WRITE_TOKEN={{ vault_gc_write_token }}
+    # pulse: read-only token, used for the SLO numbers on the site.
+    - { ns: pulse, name: pulse-prometheus, args: "--from-literal=user={{ vault_gc_prom_user }} --from-literal=token={{ vault_gc_read_token }}" }
   loop_control:
     label: "{{ item.ns }}/{{ item.name }}"
   no_log: true

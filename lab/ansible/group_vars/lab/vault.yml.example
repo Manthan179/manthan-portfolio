@@ -1,5 +1,9 @@
 # Copy to vault.yml, fill in, then: ansible-vault encrypt group_vars/lab/vault.yml
 # vault.yml is git-ignored even when encrypted.
 vault_cloudflared_token: "from: terraform output -raw tunnel_token"
-vault_grafana_admin_password: "a long random string"
-vault_smtp_password: "Gmail app password for manthan7393@gmail.com"
+vault_gc_prom_url: "https://prometheus-prod-XX-....grafana.net/api/prom"
+vault_gc_prom_user: "Grafana Cloud Prometheus instance ID"
+vault_gc_loki_url: "https://logs-prod-XXX.grafana.net"
+vault_gc_loki_user: "Grafana Cloud Loki instance ID"
+vault_gc_write_token: "access policy token with metrics:write, logs:write"
+vault_gc_read_token: "access policy token with metrics:read"

@@ -14,6 +14,10 @@ spec:
   template:
     metadata:
       labels: {{- include "pulse.selector" . | nindent 8 }}
+      annotations:
+        # Read by Alloy when there is no Prometheus Operator.
+        metrics.portfolio/scrape: "true"
+        metrics.portfolio/port: "8080"
     spec:
       serviceAccountName: pulse
       automountServiceAccountToken: true
@@ -34,6 +38,12 @@ spec:
             - { name: APP_LABEL, value: "app.kubernetes.io/name=pulse,app.kubernetes.io/instance={{ .Release.Name }}" }
             - { name: ALLOWED_ORIGINS, value: {{ .Values.allowedOrigins | quote }} }
             - { name: PROMETHEUS_URL, value: {{ .Values.prometheusUrl | quote }} }
+            {{- if .Values.prometheusAuthSecret }}
+            - name: PROMETHEUS_USER
+              valueFrom: { secretKeyRef: { name: {{ .Values.prometheusAuthSecret }}, key: user } }
+            - name: PROMETHEUS_TOKEN
+              valueFrom: { secretKeyRef: { name: {{ .Values.prometheusAuthSecret }}, key: token } }
+            {{- end }}
             - { name: CHAOS_COOLDOWN_S, value: {{ .Values.chaosCooldownSeconds | quote }} }
             - { name: VISITOR_COOLDOWN_S, value: {{ .Values.visitorCooldownSeconds | quote }} }
             - name: POD_NAME

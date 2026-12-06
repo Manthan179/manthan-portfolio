@@ -1,0 +1,58 @@
+# Monitoring for the free-tier cluster: collection runs here, storage and
+# dashboards live in Grafana Cloud (Prometheus-compatible metrics + Loki).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: alloy
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  sources:
+    - repoURL: https://grafana.github.io/helm-charts
+      chart: alloy
+      targetRevision: 1.16.0
+      helm:
+        valueFiles: [$values/lab/monitoring/alloy-cloud.yaml]
+    - repoURL: https://github.com/Manthan179/manthan-portfolio.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-state-metrics
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-state-metrics
+    targetRevision: 9.1.1
+    helm:
+      valuesObject:
+        # Only the series the SLO page and dashboard use (free tier: 10k series).
+        metricAllowlist:
+          - kube_pod_container_status_restarts_total
+          - kube_deployment_status_replicas_available
+          - kube_pod_status_ready
+          - kube_pod_info
+        namespaces: pulse
+        resources:
+          requests: { cpu: 10m, memory: 32Mi }
+          limits: { memory: 96Mi }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

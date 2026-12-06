@@ -1,16 +1,27 @@
-# Managed by Ansible.
+# Managed by Ansible. Lean settings for 1 GB / burstable-CPU nodes.
 write-kubeconfig-mode: "0600"
 cluster-cidr: {{ k3s_cluster_cidr }}
 service-cidr: {{ k3s_service_cidr }}
+node-ip: {{ ansible_default_ipv4.address }}
 tls-san:
   - {{ ansible_host }}
-# Traffic arrives through the Cloudflare Tunnel, so no ingress controller or
-# load balancer is needed.
+  - {{ ansible_default_ipv4.address }}
+# Traffic arrives through the Cloudflare Tunnel: no ingress controller or load
+# balancer. metrics-server is off to save memory (Grafana Cloud has the metrics).
 disable:
   - traefik
   - servicelb
+  - metrics-server
 secrets-encryption: true
+# API audit logging is left off on purpose here: on a 1 GB node the extra disk
+# writes made the datastore time out (see docs/adr/0005).
 kube-apiserver-arg:
-  - "audit-log-path=/var/log/k3s-audit.log"
-  - "audit-log-maxage=7"
-  - "audit-policy-file=/etc/rancher/k3s/audit-policy.yaml"
+  - "default-watch-cache-size=10"
+  - "max-requests-inflight=100"
+  - "max-mutating-requests-inflight=50"
+kube-controller-manager-arg:
+  - "terminated-pod-gc-threshold=10"
+kubelet-arg:
+  - "max-pods=60"
+  - "system-reserved=memory=150Mi"
+  - "eviction-hard=memory.available<80Mi"

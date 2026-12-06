@@ -50,6 +50,12 @@ resource "oci_core_security_list" "lab" {
     }
   }
 
+  # Node-to-node traffic inside the VCN only (k3s API, kubelet, flannel VXLAN).
+  ingress_security_rules {
+    source   = "10.0.0.0/16"
+    protocol = "all"
+  }
+
   # Path MTU discovery.
   ingress_security_rules {
     source   = "0.0.0.0/0"
