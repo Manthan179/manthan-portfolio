@@ -1,4 +1,4 @@
-# Sized for one 4-core / 24 GB ARM node (Oracle Cloud free tier).
+# Sized for one 2-core / 12 GB ARM node (Oracle Cloud free tier).
 fullnameOverride: kube-prometheus-stack
 
 # k3s runs these inside the k3s binary; there is nothing separate to scrape.

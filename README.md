@@ -59,7 +59,7 @@ To deploy the real thing, follow [`docs/SETUP.md`](docs/SETUP.md).
 
 ## What I'd do next
 
-- Move to the 4-core / 24 GB ARM node when Oracle has capacity (`arm_enabled = true`), and bring monitoring back in-cluster.
+- Move to the 2-core / 12 GB ARM node when Oracle has capacity (`arm_enabled = true`), and bring monitoring back in-cluster.
 - Argo CD Image Updater or Renovate instead of the CI commit, to compare approaches.
 - OpenTelemetry tracing into Grafana Tempo.
 - Repeat the [first game day](docs/postmortems/2026-12-06-gameday-missing-rolebinding.md) on the real server, and add one per alert.

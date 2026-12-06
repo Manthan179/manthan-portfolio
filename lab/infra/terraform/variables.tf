@@ -35,20 +35,31 @@ variable "micro_count" {
 }
 
 variable "arm_enabled" {
-  description = "Create the optional 4 OCPU / 24 GB ARM node (needs Oracle capacity)."
+  description = "Create the optional 2 OCPU / 12 GB ARM node (needs Oracle capacity)."
   type        = bool
   default     = false
 }
 
+# Oracle's Always Free A1 allowance is now 1,500 OCPU-hours and 9,000 GB-hours a
+# month, i.e. 2 OCPUs and 12 GB (it was 4 / 24 before mid-2026). Anything bigger is billed.
 variable "instance_ocpus" {
-  description = "Always Free allows 4 Ampere OCPUs and 24 GB in total."
+  description = "Ampere OCPUs for the ARM node. Always Free covers 2."
   type        = number
-  default     = 4
+  default     = 2
+  validation {
+    condition     = var.instance_ocpus <= 2
+    error_message = "More than 2 Ampere OCPUs is outside Oracle's Always Free allowance."
+  }
 }
 
 variable "instance_memory_gb" {
-  type    = number
-  default = 24
+  description = "Memory for the ARM node. Always Free covers 12 GB."
+  type        = number
+  default     = 12
+  validation {
+    condition     = var.instance_memory_gb <= 12
+    error_message = "More than 12 GB is outside Oracle's Always Free allowance."
+  }
 }
 
 

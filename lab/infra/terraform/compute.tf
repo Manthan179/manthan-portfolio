@@ -50,8 +50,8 @@ moved {
   to   = oci_core_instance.node
 }
 
-# Optional Always Free ARM node (4 OCPU / 24 GB), off by default: Oracle had no
-# capacity for it in ca-montreal-1. Enable with arm_enabled = true when it does.
+# Always Free ARM node (2 OCPU / 12 GB), enabled by the provision workflow: Oracle
+# had no capacity for it in ca-montreal-1 at build time.
 data "oci_core_images" "ubuntu_arm" {
   compartment_id           = local.compartment
   operating_system         = "Canonical Ubuntu"
@@ -76,7 +76,7 @@ resource "oci_core_instance" "k3s" {
   source_details {
     source_type             = "image"
     source_id               = data.oci_core_images.ubuntu_arm.images[0].id
-    boot_volume_size_in_gbs = 100
+    boot_volume_size_in_gbs = 100 # within the 200 GB Always Free block storage
   }
 
   create_vnic_details {

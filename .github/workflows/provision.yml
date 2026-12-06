@@ -1,6 +1,7 @@
 name: provision
 # Oracle's Always Free ARM capacity comes and goes. Every 30 minutes this asks for
-# the lab server (4 OCPU / 24 GB, then 2 / 12). When Oracle says "Out of host
+# the lab server at the Always Free size: 2 OCPU / 12 GB (Oracle's current
+# allowance: 1,500 OCPU-hours and 9,000 GB-hours a month), then 1 / 6. When Oracle says "Out of host
 # capacity" the run ends quietly; when a server is created it configures itself
 # on first boot (cloud-init + ansible-pull), so nothing here needs SSH.
 # Runs as the least-privilege "lab-deployer" OCI user (lab/infra/account/deployer.tf).
@@ -53,7 +54,7 @@ jobs:
       - name: Ask Oracle for the ARM server
         id: apply
         run: |
-          for shape in 4:24 2:12; do
+          for shape in 2:12 1:6; do
             o=${shape%%:*}; m=${shape##*:}
             if terraform apply -input=false -auto-approve -no-color \
                  -var arm_enabled=true -var instance_ocpus="$o" -var instance_memory_gb="$m" > apply.log 2>&1; then

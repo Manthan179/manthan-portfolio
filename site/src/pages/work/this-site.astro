@@ -35,7 +35,7 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
       <path class="ln" d="M170 47H238"/>
       <path class="ln" d="M95 74V128"/><text class="s" x="102" y="105">api.</text>
       <rect class="cl" x="200" y="110" width="360" height="250" rx="12"/>
-      <text class="s" x="214" y="130">Oracle Cloud free tier · 1 ARM VM (4 cores, 24 GB) · k3s</text>
+      <text class="s" x="214" y="130">Oracle Cloud free tier · 1 ARM VM (2 cores, 12 GB) · k3s</text>
       <text class="s" x="214" y="145">no inbound HTTP ports</text>
       <rect class="bx" x="215" y="160" width="120" height="50" rx="8"/><text class="t" x="275" y="182" text-anchor="middle">cloudflared</text><text class="s" x="275" y="198" text-anchor="middle">outbound tunnel</text>
       <path class="ln" d="M170 175H213"/>
@@ -110,7 +110,7 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
   <p>Guard rails in case something ever stops being free: budget alerts at $1 and $5 (and a forecast alert at $10), plus a <a href={`${repo}/.github/workflows/cost-guard.yml`}>cost guard</a>, a scheduled GitHub Actions job that reads the month's cost from Oracle's Usage API and <strong>stops every server at $5</strong>. It signs in as a dedicated Oracle user that can only read cost and power servers on or off.</p>
 
   <h2>Status: waiting for free capacity</h2>
-  <p><strong>The live cluster isn't running yet.</strong> It targets Oracle's free 4-core / 24 GB ARM server, and when I built this, Oracle had no free ARM capacity left in my region ("Out of host capacity", at every size). Until it does, the home page shows a clearly labelled recording made on the local copy of the lab.</p>
+  <p><strong>The live cluster isn't running yet.</strong> It targets Oracle's free 2-core / 12 GB ARM server, and when I built this, Oracle had no free ARM capacity left in my region ("Out of host capacity", at every size). Until it does, the home page shows a clearly labelled recording made on the local copy of the lab.</p>
   <ul>
     <li><strong>Automatic retry:</strong> a <a href={`${repo}/.github/workflows/provision.yml`}>GitHub Actions job</a> asks Oracle for the server every 30 minutes, as a restricted identity that can only manage the lab's network and servers.</li>
     <li><strong>Self-configuring server:</strong> once created, the server configures itself on first boot (cloud-init runs <code>ansible-pull</code> against this repo): hardening, k3s, secrets, then Argo CD takes over. No one needs to SSH in.</li>

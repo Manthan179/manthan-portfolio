@@ -3,7 +3,7 @@
 **Status:** accepted · **Date:** 2026-12-06 · **Amends:** ADR 0001
 
 ## Context
-ADR 0001 planned one Always Free ARM VM (4 OCPU / 24 GB). On launch day Oracle returned
+ADR 0001 planned one Always Free ARM VM (2 OCPU / 12 GB). On launch day Oracle returned
 `500 Out of host capacity` for every ARM size (4/24, 2/12, 1/6) in ca-montreal-1, the only
 region where this account can get Always Free ARM. Upgrading to Pay As You Go (the usual
 workaround) failed: two credit cards were declined, then the payment form locked. The
@@ -38,3 +38,12 @@ behind `micro_count` (default 0).
   labelled recording from the local lab.
 - Interview story: sizing a control plane against real limits, and choosing not to ship a
   lab that falls over.
+
+## Update (2026-12-06, evening): the free ARM allowance is now 2 OCPU / 12 GB
+Oracle's Always Free page now reads: "All tenancies get the first 1,500 OCPU hours and 9,000
+GB hours per month for free for VM instances using the VM.Standard.A1.Flex shape... For Always
+Free tenancies, this is equivalent to 2 OCPUs and 12 GB of memory." (Blogs date the change to
+June 2026; it was 4 / 24.) The lab was first sized for 4 / 24, which would have been half
+billable. Terraform now rejects more than 2 OCPU / 12 GB, and the provision workflow asks for
+2/12, then 1/6. 12 GB still fits k3s, Argo CD and Alloy comfortably.
+Source: https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm

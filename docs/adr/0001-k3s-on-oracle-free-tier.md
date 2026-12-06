@@ -6,7 +6,7 @@
 The portfolio has to show Kubernetes and observability working live, for $0 or close to it, for months. Managed Kubernetes (EKS, GKE, AKS) charges for the control plane or the nodes. A cluster on a laptop isn't reachable from the internet and sleeps.
 
 ## Decision
-One Oracle Cloud **VM.Standard.A1.Flex** (4 ARM cores, 24 GB RAM, 100 GB disk), which is inside the always-free allowance, running **k3s**, a CNCF-certified Kubernetes distribution packaged as one binary.
+One Oracle Cloud **VM.Standard.A1.Flex** (2 ARM cores, 12 GB RAM, 100 GB disk), which is inside the always-free allowance, running **k3s**, a CNCF-certified Kubernetes distribution packaged as one binary.
 
 ## Consequences
 - $0 a month. Enough memory for Prometheus, Loki, Grafana and Argo CD side by side.
