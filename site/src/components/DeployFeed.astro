@@ -10,7 +10,7 @@ const repo = "Manthan179/manthan-portfolio";
   <ol class="runs" id="runs" aria-live="polite">
     <li class="run sk"></li><li class="run sk"></li><li class="run sk"></li><li class="run sk"></li>
   </ol>
-  <p class="feed-note muted" id="feed-note">Every push runs tests, linters and security scans. A merge that changes the API builds an image and commits its tag. Argo CD deploys it.</p>
+  <p class="feed-note muted" id="feed-note">Every push runs tests, linters and security scans. A merge that changes the API builds and scans an image and commits its tag, which the cluster pulls (GitOps). Another job asks Oracle for the lab server every 30 minutes.</p>
 </div>
 
 <style is:global>

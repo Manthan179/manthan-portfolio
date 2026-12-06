@@ -50,10 +50,10 @@ export const work: Work[] = [
   {
     slug: "this-site",
     metric: "$0 / month",
-    metricLabel: "k3s, GitOps, Prometheus, live",
+    metricLabel: "k3s, Terraform, Ansible, Grafana",
     kind: "Kubernetes · This site",
     title: "This site: a Kubernetes lab you can break",
-    outcome: "Terraform, Ansible, k3s, Argo CD, Prometheus, Grafana and Loki on one free cloud server, with an SLO, alerts and a button that deletes pods.",
+    outcome: "A Kubernetes lab for Oracle Cloud's free tier: Terraform, Ansible, k3s, Helm, an SLO with burn-rate alerts, a cost guard, and a button that deletes pods. It provisions itself when free capacity appears.",
     tags: ["Kubernetes", "GitOps", "Observability", "Terraform"],
   },
 ];

@@ -12,7 +12,7 @@ const proof = [
   { big: "4 releases", label: "to the hospital in 2 months" },
 ];
 const skills = [
-  { area: "Kubernetes", items: ["k3s", "Helm", "Argo CD", "RBAC", "NetworkPolicy"], href: "#lab", where: "Running live above" },
+  { area: "Kubernetes", items: ["k3s", "Helm", "RBAC", "NetworkPolicy", "Probes"], href: "/work/this-site/", where: "The lab behind this site" },
   { area: "Observability", items: ["Prometheus", "Grafana", "Loki", "Alloy", "SLOs"], href: "/work/this-site/", where: "Public dashboard" },
   { area: "AWS", items: ["ECS Fargate", "RDS", "VPC", "Lambda", "Cognito", "IAM"], href: "/work/on-demand-dev-environment/", where: "Dev environment case" },
   { area: "Infrastructure as code", items: ["Terraform", "OpenTofu", "CloudFormation", "Ansible"], href: "/work/per-client-aws-accounts/", where: "Per-client accounts case" },
@@ -27,7 +27,7 @@ const skills = [
       <div class="hero-copy">
         <p class="eyebrow">DevOps · SRE · Cloud · Montréal</p>
         <h1>I keep production running, and make shipping to it <span class="hl">boring</span>.</h1>
-        <p class="lead">I'm <strong>Manthan Prajapati</strong>. For 2.5 years I've run systems on Linux and AWS, including a clinical oncology system at <strong>CHUM</strong> that care teams rely on every day. The cluster on this page is real. Go ahead, break it.</p>
+        <p class="lead">I'm <strong>Manthan Prajapati</strong>. For 2.5 years I've run systems on Linux and AWS, including a clinical oncology system at <strong>CHUM</strong> that care teams rely on every day. I also built the Kubernetes lab behind this site, with Terraform, Ansible and GitOps.</p>
         <p class="avail"><span class="avail-dot" aria-hidden="true"></span>Open to DevOps, SRE and Cloud roles · based in Montréal, Canada</p>
         <div class="cta">
           <a class="btn primary" href="/resume.pdf">
@@ -62,23 +62,23 @@ const skills = [
           <p class="eyebrow">Play with it</p>
           <h2 id="lab-title">Poke the cluster yourself</h2>
         </div>
-        <p class="lead">Type real <code>kubectl</code>-style commands against the API behind this site, and watch the pipeline that deploys it. Everything here is live, and the code is <a href="https://github.com/Manthan179/manthan-portfolio">on GitHub</a>.</p>
+        <p class="lead">Type <code>kubectl</code>-style commands against the API behind this site (when the lab is online), and watch the pipeline that builds it, live from GitHub. All the code is <a href="https://github.com/Manthan179/manthan-portfolio">on GitHub</a>.</p>
       </div>
       <div class="lab-grid">
         <div class="reveal"><Terminal /></div>
         <div class="lab-side reveal">
           <DeployFeed />
           <div class="card stack">
-            <h3>What's running</h3>
+            <h3>The stack</h3>
             <ul class="stack-list">
               <li><span>Infrastructure</span>Terraform · Oracle Cloud free tier · Cloudflare</li>
               <li><span>Server</span>Ansible · Ubuntu · k3s</li>
-              <li><span>Delivery</span>GitHub Actions → GHCR → Argo CD</li>
+              <li><span>Delivery</span>GitHub Actions → GHCR → GitOps (Argo CD)</li>
               <li><span>Observability</span>Alloy → Grafana Cloud (Prometheus, Loki)</li>
-              <li><span>Cost</span>$0 a month, with a budget alert at $1</li>
+              <li><span>Cost</span>$0 a month; budget alerts and a $5 cost guard</li>
             </ul>
             <div class="stack-links">
-              <a class="btn sm" href="https://noblelilac2134.grafana.net/public-dashboards/0b27e4ccae62484c8f089557afcfe04e">Open the live dashboard ↗</a>
+              <a class="btn sm" href="https://noblelilac2134.grafana.net/public-dashboards/0b27e4ccae62484c8f089557afcfe04e">Open the dashboard ↗</a>
               <a class="btn sm" href="/work/this-site/">How it's built</a>
             </div>
           </div>
