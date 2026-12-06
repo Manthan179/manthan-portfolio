@@ -36,14 +36,17 @@
   </div>
   <p class="legend mono"><span class="k you"></span>your requests <span class="k all"></span>everyone else's (real rate from Prometheus)</p>
   <div class="resting" id="cmap-offline" hidden>
+    <div class="rec-wrap">
+    <span class="rec-badge" aria-hidden="true"><span class="rec-dot"></span>Recording · not live</span>
     <video id="cmap-video" muted loop playsinline preload="none" poster="/demo/pod-delete-poster.jpg" width="556" height="652"
       aria-label="Recording of the demo: a pod is deleted and Kubernetes replaces it in a few seconds.">
       <source src="/demo/pod-delete.webm" type="video/webm" />
       <source src="/demo/pod-delete.mp4" type="video/mp4" />
     </video>
+    </div>
     <div class="resting-text">
       <p class="resting-title">The lab is resting right now</p>
-      <p>It runs on a single free cloud server, so now and then it's down for maintenance. Here's a recording of what you'd see: a pod gets deleted and Kubernetes replaces it in seconds.</p>
+      <p>It runs on a single free cloud server, so now and then it's down for maintenance. Above is a recording of what you'd see: a pod gets deleted and Kubernetes replaces it in seconds. The buttons in the recording aren't clickable.</p>
       <p class="muted" id="cmap-video-note">Recorded on a local test copy of the lab, December 2026.</p>
       <p>Everything else on this page works. You can also read <a href="/work/this-site/">how the lab is built</a>.</p>
     </div>
@@ -112,7 +115,12 @@
   .legend .k.you { background: var(--accent); box-shadow: 0 0 6px var(--accent); margin-left: 0; }
   .legend .k.all { background: #7c8da3; opacity: 0.6; }
   .resting { margin-top: 4px; }
-  .resting video { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #05070a; display: block; }
+  .rec-wrap { position: relative; }
+  .resting video { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #05070a; display: block; filter: saturate(0.6) brightness(0.85); pointer-events: none; }
+  .resting video[controls] { pointer-events: auto; }
+  /* Covers the recorded "Live" status line so the clip can't be mistaken for the real thing. */
+  .rec-badge { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px 12px 0 0; background: #1d1a12; border-bottom: 1px solid rgb(251 191 36 / 30%); color: #fde68a; font: 600 0.8rem var(--mono); text-transform: uppercase; letter-spacing: 0.05em; }
+  .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
   .resting-text { margin-top: 14px; font-size: 0.92rem; color: var(--ink-2); }
   .resting-text p { margin: 0 0 8px; }
   .resting-title { font-weight: 600; color: var(--ink); font-size: 1rem; }
