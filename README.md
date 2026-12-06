@@ -1,8 +1,8 @@
-# manthanprajapati.dev
+# manthanprajapati.com
 
 Portfolio of **Manthan Prajapati**, DevOps / SRE engineer in Montreal, together with the live Kubernetes lab it runs on.
 
-**Site:** https://manthanprajapati.dev · **Live dashboard:** https://grafana.manthanprajapati.dev · **Contact:** manthan7393@gmail.com · [LinkedIn](https://www.linkedin.com/in/manthanprajapati17)
+**Site:** https://manthanprajapati.com · **Live dashboard:** https://grafana.manthanprajapati.com · **Contact:** manthan7393@gmail.com · [LinkedIn](https://www.linkedin.com/in/manthanprajapati17)
 
 > Recruiters: the site has the 30-second version. This README is for engineers who want to see how it's built.
 

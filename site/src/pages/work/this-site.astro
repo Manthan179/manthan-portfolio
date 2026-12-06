@@ -16,7 +16,7 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
   <figure>
     <svg viewBox="0 0 760 470" role="img" aria-labelledby="arch-t arch-d" style="width:100%;height:auto;font-family:var(--font)">
       <title id="arch-t">Architecture of the lab</title>
-      <desc id="arch-d">Visitors load the static site from GitHub Pages. The site calls api.manthanprajapati.dev, which Cloudflare routes through an outbound tunnel into the k3s cluster on an Oracle Cloud server. Inside, the pulse API runs as three pods, scraped by Prometheus, with logs collected by Alloy into Loki and dashboards in Grafana. GitHub Actions builds images to GHCR and commits the new tag; Argo CD syncs the cluster from git. Terraform creates the server and Cloudflare configuration; Ansible configures the server.</desc>
+      <desc id="arch-d">Visitors load the static site from GitHub Pages. The site calls api.manthanprajapati.com, which Cloudflare routes through an outbound tunnel into the k3s cluster on an Oracle Cloud server. Inside, the pulse API runs as three pods, scraped by Prometheus, with logs collected by Alloy into Loki and dashboards in Grafana. GitHub Actions builds images to GHCR and commits the new tag; Argo CD syncs the cluster from git. Terraform creates the server and Cloudflare configuration; Ansible configures the server.</desc>
       <defs>
         <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#46596f"/></marker>
       </defs>
@@ -77,7 +77,7 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
   <ul>
     <li><strong>SLO:</strong> 99.5 % of requests succeed over 7 days, and p95 latency stays under 300 ms.</li>
     <li><strong>Alerts</strong> use <a href={`${repo}/lab/chart/pulse/templates/prometheusrule.yaml`}>multi-window burn rates</a> (the Google SRE workbook method), so a short blip doesn't page but a fast burn does. Alerts are emailed by Alertmanager. Each one links to a <a href={`${repo}/docs/runbooks/pulse.md`}>runbook</a>.</li>
-    <li><strong>Logs</strong> are structured JSON, collected by Alloy into Loki and shown next to the metrics in the <a href="https://grafana.manthanprajapati.dev">public dashboard</a>.</li>
+    <li><strong>Logs</strong> are structured JSON, collected by Alloy into Loki and shown next to the metrics in the <a href="https://grafana.manthanprajapati.com">public dashboard</a>.</li>
     <li><strong>Outside-in check:</strong> a scheduled <a href={`${repo}/.github/workflows/synthetic.yml`}>GitHub Actions probe</a> hits the site, the API and Grafana every 15 minutes. Prometheus can't notice when the tunnel or DNS is broken, but the probe can.</li>
   </ul>
 

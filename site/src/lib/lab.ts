@@ -23,7 +23,7 @@ type Events = {
 };
 type Handler<K extends keyof Events> = (v: Events[K]) => void;
 
-const DEFAULT_API = "https://api.manthanprajapati.dev";
+const DEFAULT_API = "https://api.manthanprajapati.com";
 
 export class Lab {
   api: string;
