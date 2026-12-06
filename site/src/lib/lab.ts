@@ -39,6 +39,8 @@ export class Lab {
 
   constructor(api?: string) {
     this.api = new URLSearchParams(location.search).get("api") ?? api ?? DEFAULT_API;
+    // Never spin forever: no answer within 5 s means the lab is resting.
+    setTimeout(() => { if (this.state === "connecting") this.setState("down"); }, 5000);
     document.addEventListener("visibilitychange", () => (document.hidden ? this.stop() : this.start()));
   }
 
@@ -53,7 +55,7 @@ export class Lab {
 
   async call(path: string, init?: RequestInit) {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 5000);
+    const t = setTimeout(() => ctrl.abort(), 4500);
     try {
       const r = await fetch(this.api + path, { ...init, signal: ctrl.signal });
       const body = await r.json().catch(() => ({}));
@@ -84,7 +86,8 @@ export class Lab {
         }
       }
     } catch {
-      if (++this.failures >= 2) this.setState("down");
+      // Before the first success, one failure is enough; once live, allow one blip.
+      if (++this.failures >= (this.state === "connecting" ? 1 : 2)) this.setState("down");
     }
   }
 

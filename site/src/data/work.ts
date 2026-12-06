@@ -3,21 +3,21 @@ export type Work = { slug: string; title: string; outcome: string; tags: string[
 // Order = order on the home page. Keep outcomes to one plain sentence a recruiter can read.
 export const work: Work[] = [
   {
-    slug: "hospital-outage-connection-leak",
-    metric: "0 stuck sessions",
-    metricLabel: "after the fix, down from 15 leaking",
+    slug: "database-session-leak",
+    metric: "15 → 0",
+    metricLabel: "leaking database sessions, verified",
     kind: "Incident · CHUM",
-    title: "A hospital system went down. I traced it to a connection leak.",
-    outcome: "Production outage at CHUM: every request failed. Root cause was database sessions held open by live connections. Fixed and verified with zero stuck sessions.",
+    title: "Tracing a database session leak in a hospital system",
+    outcome: "Fixed a leak of database sessions held open by live connections in a CHUM system: 15 leaking sessions down to 0, verified in production, with a connection pool sized to the database's real limit.",
     tags: ["PostgreSQL", "FastAPI", "Incident response", "RCA"],
   },
   {
     slug: "load-testing-a-clinical-system",
-    metric: "p95 1.31 s",
-    metricLabel: "at 50 users, 0 errors",
+    metric: "0 errors",
+    metricLabel: "at the 50-user target; limit measured near 100",
     kind: "Capacity · CHUM",
     title: "Will it hold 50 users? Load-testing a clinical system",
-    outcome: "k6 load test and PostgreSQL tuning before go-live: 50 users at p95 1.3 s with 0 errors, and a measured limit of about 100 users.",
+    outcome: "k6 load tests and PostgreSQL tuning before more teams joined: the 50-user target passed with 0 errors and inside its response-time goals, and the measured limit was about 100 users.",
     tags: ["k6", "PostgreSQL tuning", "Capacity planning", "Linux"],
   },
   {

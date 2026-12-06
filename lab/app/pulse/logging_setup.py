@@ -25,3 +25,7 @@ def configure_logging() -> None:
     root.handlers = [handler]
     root.setLevel(logging.INFO)
     logging.getLogger("uvicorn.access").disabled = True  # our middleware logs requests
+    # httpx logs every outgoing call (to Prometheus and the Kubernetes API) at INFO.
+    # That is noise, and the dashboard showing these logs is public.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)

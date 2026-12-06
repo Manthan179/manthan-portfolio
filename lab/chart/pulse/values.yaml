@@ -9,7 +9,9 @@ image:
 
 allowedOrigins: "*"
 prometheusUrl: "http://kube-prometheus-stack-prometheus.monitoring.svc:9090"
-chaosCooldownSeconds: 30
+# One delete per 15 s across the whole cluster; one per 30 s per visitor.
+chaosCooldownSeconds: 15
+visitorCooldownSeconds: 30
 
 resources:
   requests: { cpu: 50m, memory: 96Mi }

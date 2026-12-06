@@ -1,10 +1,15 @@
-# Alloy runs on the node, reads every pod's logs through the Kubernetes API
-# and ships them to Loki with namespace / pod / container labels.
+# Alloy reads the pulse pods' logs through the Kubernetes API and ships them
+# to Loki with namespace / pod / container labels.
 alloy:
   configMap:
     content: |
+      // Only the demo app's logs are collected. Grafana is public, so logs from
+      // the tunnel or the platform (which could contain visitor IPs) stay out.
       discovery.kubernetes "pods" {
         role = "pod"
+        namespaces {
+          names = ["pulse"]
+        }
       }
       discovery.relabel "pods" {
         targets = discovery.kubernetes.pods.targets

@@ -39,3 +39,12 @@ Grafana → "pulse: live service health" shows traffic, errors, latency, pod lif
 2. `sudo systemctl status k3s`, then `kubectl -n cloudflared get pods`. Is the tunnel connected?
 3. Check the Cloudflare dashboard for the tunnel's health.
 The public site keeps working and shows an offline message. That's by design (ADR 0004).
+
+## "Delete a pod" refusals (expected, not incidents)
+`pulse_chaos_refused_total{reason=...}` counts them:
+- `visitor_cooldown`: the same visitor pressed again within 30 s.
+- `global_cooldown`: another delete happened in the last 15 s (the shared `pulse-chaos` Lease).
+- `not_healthy`: a pod is still recovering, or fewer than 3 are Ready.
+- `unknown_pod`: the named pod isn't part of the Deployment.
+
+A steady climb in `global_cooldown` means many visitors at once; that's fine. A climb in `not_healthy` that lasts minutes means pods aren't coming back. Go to [Replicas](#replicas).

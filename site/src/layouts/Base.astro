@@ -3,7 +3,7 @@ import "../styles/global.css";
 interface Props { title?: string; description?: string; current?: string }
 const {
   title = "Manthan Prajapati, DevOps / SRE engineer",
-  description = "DevOps and SRE engineer in Montreal. 2.5 years running production systems on Linux and AWS, including a hospital oncology system at CHUM. This site runs on a live Kubernetes cluster you can break.",
+  description = "DevOps / SRE engineer in Montreal: 2.5 years running production on Linux and AWS, including a clinical system at CHUM. Open to remote or hybrid roles. The site runs on a live Kubernetes lab you can break.",
   current = "",
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -27,8 +27,17 @@ const nav = [
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Manthan Prajapati" />
+    <meta property="og:locale" content="en_CA" />
     <meta property="og:image" content={new URL("/og.png", Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Manthan Prajapati, DevOps / SRE. Live Kubernetes lab: 3 of 3 pods ready." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL("/og.png", Astro.site)} />
+    <meta name="author" content="Manthan Prajapati" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>document.documentElement.classList.add("js");</script>
     <script type="application/ld+json" set:html={JSON.stringify({

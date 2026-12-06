@@ -50,6 +50,37 @@ class KubeClient:
             raise KubeError(str(e)) from e
         return [summarize(p) for p in r.json().get("items", [])]
 
+    async def acquire_lease(self, name: str, holder: str, cooldown_s: int) -> bool:
+        """Cluster-wide cooldown shared by every replica, using a Kubernetes Lease.
+
+        Returns False if another delete happened less than cooldown_s ago, or if a
+        concurrent request won the race (the API server rejects our stale write).
+        """
+        url = f"/apis/coordination.k8s.io/v1/namespaces/{self.namespace}/leases/{name}"
+        now = datetime.now(UTC)
+        stamp = now.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        body = {
+            "apiVersion": "coordination.k8s.io/v1",
+            "kind": "Lease",
+            "metadata": {"name": name},
+            "spec": {"holderIdentity": holder, "leaseDurationSeconds": cooldown_s, "renewTime": stamp},
+        }
+        try:
+            r = await self._http.get(url)
+            if r.status_code == 404:
+                c = await self._http.post(f"/apis/coordination.k8s.io/v1/namespaces/{self.namespace}/leases", json=body)
+                return c.status_code in (200, 201)
+            r.raise_for_status()
+            lease = r.json()
+            last = lease.get("spec", {}).get("renewTime")
+            if last and (now - datetime.fromisoformat(last.replace("Z", "+00:00"))).total_seconds() < cooldown_s:
+                return False
+            body["metadata"]["resourceVersion"] = lease["metadata"]["resourceVersion"]
+            u = await self._http.put(url, json=body)
+            return u.status_code == 200  # 409 Conflict = someone else got there first
+        except httpx.HTTPError as e:
+            raise KubeError(str(e)) from e
+
     async def delete_pod(self, name: str) -> None:
         try:
             r = await self._http.delete(f"/api/v1/namespaces/{self.namespace}/pods/{name}")

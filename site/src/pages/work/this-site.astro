@@ -81,19 +81,31 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
     <li><strong>Outside-in check:</strong> a scheduled <a href={`${repo}/.github/workflows/synthetic.yml`}>GitHub Actions probe</a> hits the site, the API and Grafana every 15 minutes. Prometheus can't notice when the tunnel or DNS is broken, but the probe can.</li>
   </ul>
 
+  <h2>Game day: breaking it on purpose</h2>
+  <p>To check that the alerts actually work, I ran a planned failure on a local copy of the lab: I deleted the API's RoleBinding, as a bad config change would, and kept traffic flowing.</p>
+  <ul>
+    <li><strong>Detected in 3 minutes:</strong> about half the requests failed, and the fast-burn alert went pending at 1 minute and fired at 3, as designed.</li>
+    <li><strong>It found 3 real bugs:</strong> a slow route that already had the latency alert pending before the test (fixed: queries now run in parallel, 458 ms → ~120 ms), an Alertmanager inhibition rule that could never match (fixed), and a missing startup probe (added).</li>
+    <li><strong>And one honest trade-off:</strong> the slow-burn alert fired 7 minutes after the fix, because its 6-hour window remembers.</li>
+  </ul>
+  <p>Full write-up: <a href={`${repo}/docs/postmortems/2026-12-06-gameday-missing-rolebinding.md`}>the postmortem</a>.</p>
+
   <h2>Security decisions</h2>
   <ul>
     <li><strong>No open web ports.</strong> Traffic arrives through an outbound Cloudflare Tunnel. The firewall allows SSH from one address only, with keys only and fail2ban.</li>
-    <li><strong>The "Delete a pod" button is fenced in:</strong>
+    <li><strong>The "Delete a pod" button is fenced in, in layers:</strong>
       <ul>
-        <li>its ServiceAccount may only list and delete pods, only in its own namespace</li>
-        <li>it refuses while any pod is still recovering, and has a cooldown</li>
-        <li>Cloudflare rate-limits it at the edge</li>
-        <li>a NetworkPolicy lets only the tunnel and Prometheus reach the pods</li>
+        <li><strong>Edge:</strong> Cloudflare blocks a visitor who presses it more than twice in 10 seconds.</li>
+        <li><strong>Per visitor:</strong> the API allows one delete per visitor every 30 seconds.</li>
+        <li><strong>Cluster-wide:</strong> one delete every 15 seconds in total, enforced with a Kubernetes <code>Lease</code> that all replicas share, so concurrent requests can't race past it.</li>
+        <li><strong>Health:</strong> it refuses unless all 3 pods are Ready, so at least 2 keep serving and the last ready pod can never be deleted.</li>
+        <li><strong>Permissions:</strong> its ServiceAccount may only list and delete pods in its own namespace, and touch that one Lease.</li>
+        <li><strong>Network:</strong> a NetworkPolicy lets only the tunnel and Prometheus reach the pods.</li>
       </ul>
     </li>
+    <li><strong>The terminal is not a shell.</strong> It recognises a short allow-list of commands and turns each into one fixed API call; everything else gets a polite refusal.</li>
     <li><strong>Containers</strong> run as non-root with a read-only filesystem and no Linux capabilities. Kubernetes secrets are encrypted at rest and API calls go to an audit log.</li>
-    <li><strong>Grafana</strong> is view-only for everyone. The login form is disabled on the internet; admin access goes through <code>kubectl port-forward</code>.</li>
+    <li><strong>Grafana</strong> is view-only for everyone: anonymous Viewer role, Explore off, no snapshots, login form disabled. Admin access goes through <code>kubectl port-forward</code> only. Only the demo app's logs are collected, so nothing that could hold visitor IPs is reachable from it.</li>
     <li><strong>Secrets never touch git:</strong> they're created by Ansible from an encrypted vault file. CI runs gitleaks on every push, and every GitHub Action is pinned to a commit SHA.</li>
   </ul>
 

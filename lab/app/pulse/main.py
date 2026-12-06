@@ -7,6 +7,7 @@ watch Kubernetes replace it.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import random
@@ -31,7 +32,9 @@ NODE_NAME = os.getenv("NODE_NAME", "local")
 APP_LABEL = os.getenv("APP_LABEL", "app.kubernetes.io/name=pulse")
 PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "")
 ALLOWED_ORIGINS = [o for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o]
-CHAOS_COOLDOWN_S = int(os.getenv("CHAOS_COOLDOWN_S", "30"))
+CHAOS_COOLDOWN_S = int(os.getenv("CHAOS_COOLDOWN_S", "15"))  # cluster-wide, via a Lease
+VISITOR_COOLDOWN_S = int(os.getenv("VISITOR_COOLDOWN_S", "30"))  # per visitor IP, per replica
+MIN_READY = 2  # pods that must still be serving after a delete
 STARTED_AT = time.time()
 
 REQUESTS = Counter("pulse_http_requests_total", "HTTP requests", ["method", "route", "status"])
@@ -44,9 +47,8 @@ LATENCY = Histogram(
 CHAOS_KILLS = Counter("pulse_chaos_pod_kills_total", "Pods deleted from the Kill a pod button")
 CHAOS_REFUSED = Counter("pulse_chaos_refused_total", "Kill a pod requests refused", ["reason"])
 
-# Each replica keeps its own cooldown. The real cluster-wide guard is that a
-# pod may only be killed while every replica is Ready (see kill_pod).
-_last_kill = 0.0
+# Per-visitor memory (per replica). The cluster-wide guard is the Lease in kill_pod.
+_visitor_last: dict[str, float] = {}
 _slo_cache: dict = {"at": 0.0, "data": None}
 
 
@@ -131,21 +133,27 @@ async def pods(request: Request):
 async def kill_pod(request: Request, name: str | None = None):
     """Delete one replica so visitors can watch the Deployment replace it.
 
-    Guards: every replica must be Ready, a short cooldown per replica, and
-    the ServiceAccount can only touch pods in this namespace.
+    Guards, in order:
+    1. per visitor: one delete per VISITOR_COOLDOWN_S (plus Cloudflare's edge rate limit);
+    2. health: every replica Ready and at least 3 of them, so a delete never leaves fewer
+       than 2 serving and the last ready pod can never be deleted;
+    3. cluster-wide: one delete per CHAOS_COOLDOWN_S across all replicas (Kubernetes Lease);
+    4. RBAC: the ServiceAccount can only touch pods in this namespace.
     """
-    global _last_kill
     kube: KubeClient = request.app.state.kube
     now = time.time()
-    if now - _last_kill < CHAOS_COOLDOWN_S:
-        CHAOS_REFUSED.labels("cooldown").inc()
-        raise HTTPException(429, f"Cooling down. Try again in {int(CHAOS_COOLDOWN_S - (now - _last_kill))} s.")
+    visitor = request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "unknown")
+    if now - _visitor_last.get(visitor, 0) < VISITOR_COOLDOWN_S:
+        CHAOS_REFUSED.labels("visitor_cooldown").inc()
+        wait = int(VISITOR_COOLDOWN_S - (now - _visitor_last[visitor]))
+        raise HTTPException(429, f"You just deleted one. Try again in {wait} s.")
     try:
         items = await kube.list_pods(APP_LABEL)
     except KubeError as e:
         raise HTTPException(503, f"cluster API unavailable: {e}") from e
 
-    if not items or not all(p["ready"] for p in items) or any(p["terminating"] for p in items):
+    ready = [p for p in items if p["ready"] and not p["terminating"]]
+    if len(ready) < MIN_READY + 1 or len(ready) != len(items):
         CHAOS_REFUSED.labels("not_healthy").inc()
         raise HTTPException(409, "A pod is still recovering. Wait until all pods are Ready.")
 
@@ -160,11 +168,17 @@ async def kill_pod(request: Request, name: str | None = None):
         # Prefer a pod other than the one answering, so this response gets back.
         others = [p for p in items if p["name"] != POD_NAME] or items
         victim = random.choice(others)
+
     try:
+        if not await kube.acquire_lease("pulse-chaos", POD_NAME, CHAOS_COOLDOWN_S):
+            CHAOS_REFUSED.labels("global_cooldown").inc()
+            raise HTTPException(429, "Someone just deleted a pod. Give the cluster a few seconds.")
         await kube.delete_pod(victim["name"])
     except KubeError as e:
         raise HTTPException(503, f"delete failed: {e}") from e
-    _last_kill = now
+    _visitor_last[visitor] = now
+    if len(_visitor_last) > 10_000:  # bound memory
+        _visitor_last.clear()
     CHAOS_KILLS.inc()
     log.warning("chaos_kill", extra={"victim": victim["name"], "by": POD_NAME})
     return {"killed": victim["name"], "served_by": POD_NAME}
@@ -187,15 +201,20 @@ async def slo(request: Request):
     if _slo_cache["data"] and time.time() - _slo_cache["at"] < 15:
         return _slo_cache["data"]
     http: httpx.AsyncClient = request.app.state.http
-    out: dict = {"target_availability": 0.995}
-    for key, q in PROM_QUERIES.items():
+
+    async def one(q: str) -> float | None:
         try:
             r = await http.get(f"{PROMETHEUS_URL}/api/v1/query", params={"query": q})
             r.raise_for_status()
             res = r.json()["data"]["result"]
             val = float(res[0]["value"][1]) if res else None
-            out[key] = None if val is None or val != val else round(val, 5)  # drop NaN
+            return None if val is None or val != val else round(val, 5)  # drop NaN
         except (httpx.HTTPError, KeyError, ValueError, IndexError):
-            out[key] = None
+            return None
+
+    # The queries run in parallel: run one after another they took ~450 ms at p95,
+    # which on its own pushed the service over its 300 ms latency objective.
+    values = await asyncio.gather(*(one(q) for q in PROM_QUERIES.values()))
+    out: dict = {"target_availability": 0.995, **dict(zip(PROM_QUERIES, values, strict=True))}
     _slo_cache.update(at=time.time(), data=out)
     return out
