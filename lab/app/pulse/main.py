@@ -31,6 +31,9 @@ POD_NAME = os.getenv("POD_NAME", "local")
 NODE_NAME = os.getenv("NODE_NAME", "local")
 APP_LABEL = os.getenv("APP_LABEL", "app.kubernetes.io/name=pulse")
 PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "")
+# Optional basic auth for a hosted Prometheus (Grafana Cloud): read-only token.
+PROMETHEUS_USER = os.getenv("PROMETHEUS_USER", "")
+PROMETHEUS_TOKEN = os.getenv("PROMETHEUS_TOKEN", "")
 ALLOWED_ORIGINS = [o for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o]
 CHAOS_COOLDOWN_S = int(os.getenv("CHAOS_COOLDOWN_S", "15"))  # cluster-wide, via a Lease
 VISITOR_COOLDOWN_S = int(os.getenv("VISITOR_COOLDOWN_S", "30"))  # per visitor IP, per replica
@@ -56,7 +59,8 @@ _slo_cache: dict = {"at": 0.0, "data": None}
 async def lifespan(app: FastAPI):
     configure_logging()
     app.state.kube = KubeClient.from_env()
-    app.state.http = httpx.AsyncClient(timeout=3.0)
+    auth = (PROMETHEUS_USER, PROMETHEUS_TOKEN) if PROMETHEUS_USER and PROMETHEUS_TOKEN else None
+    app.state.http = httpx.AsyncClient(timeout=4.0, auth=auth)
     log.info("started", extra={"version": VERSION, "commit": COMMIT, "pod": POD_NAME})
     yield
     await app.state.http.aclose()
@@ -189,7 +193,7 @@ PROM_QUERIES = {
     "availability_7d": 'sum(rate(pulse_http_requests_total{status!~"5.."}[7d])) / sum(rate(pulse_http_requests_total[7d]))',
     "p95_latency_ms_1h": "histogram_quantile(0.95, sum by (le) (rate(pulse_http_request_duration_seconds_bucket[1h]))) * 1000",
     "requests_per_min": "sum(rate(pulse_http_requests_total[5m])) * 60",
-    "pod_restarts_24h": 'sum(increase(kube_pod_container_status_restarts_total{namespace="pulse"}[24h]))',
+    "pod_restarts_24h": 'sum(increase(kube_pod_container_status_restarts_total{namespace="pulse",container="pulse"}[24h]))',
     "chaos_kills_7d": "sum(increase(pulse_chaos_pod_kills_total[7d]))",
 }
 

@@ -49,6 +49,7 @@
   loop:
     - "{{ k3s_cluster_cidr }}"
     - "{{ k3s_service_cidr }}"
+    - "{{ vcn_cidr }}"
   notify: Save iptables
 
 - name: Kernel settings for Kubernetes
@@ -56,4 +57,35 @@
     name: "{{ item.key }}"
     value: "{{ item.value }}"
     sysctl_file: /etc/sysctl.d/90-k8s.conf
-  loop: "{{ {'net.ipv4.ip_forward': '1', 'fs.inotify.max_user_instances': '512', 'vm.swappiness': '10'} | dict2items }}"
+  loop: "{{ {'net.ipv4.ip_forward': '1', 'fs.inotify.max_user_instances': '512', 'vm.swappiness': '20'} | dict2items }}"
+
+- name: Create swap file
+  ansible.builtin.command: "fallocate -l {{ swap_size_mb }}M /swapfile"
+  args:
+    creates: /swapfile
+  register: base_swapfile
+
+- name: Format and enable swap
+  when: base_swapfile is changed  # noqa: no-handler
+  ansible.builtin.shell: |
+    set -o pipefail
+    chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  args:
+    executable: /bin/bash
+  changed_when: true
+
+- name: Mount swap at boot
+  ansible.posix.mount:
+    src: /swapfile
+    path: none
+    fstype: swap
+    opts: sw
+    state: present
+
+- name: Disable services these VMs don't need (saves memory and CPU)
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop: [multipathd, iscsid, snapd.service, snapd.socket]
+  failed_when: false

@@ -143,3 +143,10 @@ def test_slo_reads_prometheus(client, monkeypatch):
     body = client.get("/api/slo").json()
     assert body["availability_7d"] == 0.999 and body["target_availability"] == 0.995
     assert set(main.PROM_QUERIES) <= body.keys()
+
+
+def test_prometheus_basic_auth_configured(monkeypatch):
+    monkeypatch.setattr(main, "PROMETHEUS_USER", "123")
+    monkeypatch.setattr(main, "PROMETHEUS_TOKEN", "t")
+    with TestClient(main.app) as c:
+        assert c.app.state.http.auth is not None

@@ -9,6 +9,9 @@ image:
 
 allowedOrigins: "*"
 prometheusUrl: "http://kube-prometheus-stack-prometheus.monitoring.svc:9090"
+# For a hosted Prometheus (Grafana Cloud): name of a Secret with keys "user" and
+# "token" (read-only). Empty = no auth (in-cluster Prometheus).
+prometheusAuthSecret: ""
 # One delete per 15 s across the whole cluster; one per 30 s per visitor.
 chaosCooldownSeconds: 15
 visitorCooldownSeconds: 30
@@ -20,6 +23,8 @@ resources:
 service:
   port: 80
 
+# ServiceMonitor/PrometheusRule need the Prometheus Operator CRDs (self-hosted
+# monitoring). With Grafana Cloud, Alloy scrapes the pods instead.
 serviceMonitor:
   enabled: true
   labels:

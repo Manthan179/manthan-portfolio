@@ -1,5 +1,10 @@
-output "server_public_ip" {
-  value = oci_core_instance.k3s.public_ip
+output "node_public_ips" {
+  description = "k3s server first, then the agent."
+  value       = oci_core_instance.node[*].public_ip
+}
+
+output "node_private_ips" {
+  value = oci_core_instance.node[*].private_ip
 }
 
 output "tunnel_token" {

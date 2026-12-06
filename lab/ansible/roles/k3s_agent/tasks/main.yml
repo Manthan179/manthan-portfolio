@@ -1,0 +1,39 @@
+- name: Read the join token from the server
+  ansible.builtin.slurp:
+    src: /var/lib/rancher/k3s/server/node-token
+  delegate_to: "{{ groups['server'][0] }}"
+  register: k3s_agent_token
+  no_log: true
+
+- name: Check installed k3s version
+  ansible.builtin.command: k3s --version
+  register: k3s_agent_installed
+  changed_when: false
+  failed_when: false
+
+- name: Download the k3s installer
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /usr/local/bin/k3s-install.sh
+    mode: "0700"
+  when: k3s_version not in (k3s_agent_installed.stdout | default(''))
+
+- name: Join the cluster as an agent
+  ansible.builtin.command: /usr/local/bin/k3s-install.sh agent
+  environment:
+    INSTALL_K3S_VERSION: "{{ k3s_version }}"
+    K3S_URL: "https://{{ hostvars[groups['server'][0]].ansible_default_ipv4.address }}:6443"
+    K3S_TOKEN: "{{ k3s_agent_token.content | b64decode | trim }}"
+    INSTALL_K3S_EXEC: >-
+      --node-ip {{ ansible_default_ipv4.address }}
+      --kubelet-arg=max-pods=60
+      --kubelet-arg=system-reserved=memory=150Mi
+      --kubelet-arg=eviction-hard=memory.available<80Mi
+  when: k3s_version not in (k3s_agent_installed.stdout | default(''))
+  no_log: true
+  changed_when: true
+
+- name: Wait for both nodes to be Ready
+  ansible.builtin.command: k3s kubectl wait --for=condition=Ready node --all --timeout=240s
+  delegate_to: "{{ groups['server'][0] }}"
+  changed_when: false

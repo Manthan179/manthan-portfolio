@@ -11,19 +11,6 @@
     mode: "0600"
   notify: Restart k3s
 
-- name: Audit policy (log who changed what, metadata only)
-  ansible.builtin.copy:
-    dest: /etc/rancher/k3s/audit-policy.yaml
-    content: |
-      apiVersion: audit.k8s.io/v1
-      kind: Policy
-      rules:
-        - level: None
-          verbs: [get, list, watch]
-        - level: Metadata
-    mode: "0600"
-  notify: Restart k3s
-
 - name: Check installed k3s version
   ansible.builtin.command: k3s --version
   register: k3s_installed_version
@@ -44,6 +31,6 @@
   when: k3s_version not in (k3s_installed_version.stdout | default(''))
   changed_when: true
 
-- name: Wait for the node to be Ready
+- name: Wait for the server node to be Ready
   ansible.builtin.command: k3s kubectl wait --for=condition=Ready node --all --timeout=180s
   changed_when: false

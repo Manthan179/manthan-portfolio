@@ -1,0 +1,129 @@
+# Alloy on the free-tier cluster: scrape the pulse pods, kube-state-metrics and
+# per-pod CPU/memory from the kubelet, collect pulse logs, and ship everything
+# to Grafana Cloud. Credentials come from the grafana-cloud Secret (Ansible).
+alloy:
+  envFrom:
+    - secretRef:
+        name: grafana-cloud
+  configMap:
+    content: |
+      // ---------- metrics ----------
+      discovery.kubernetes "pods" {
+        role = "pod"
+        namespaces { names = ["pulse", "monitoring"] }
+      }
+      discovery.relabel "scrape" {
+        targets = discovery.kubernetes.pods.targets
+        rule {
+          source_labels = ["__meta_kubernetes_pod_annotation_metrics_portfolio_scrape", "__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+          regex         = "true;.*|;kube-state-metrics"
+          action        = "keep"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_port_number"]
+          regex         = "8080"
+          action        = "keep"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+      }
+      prometheus.scrape "pods" {
+        targets         = discovery.relabel.scrape.output
+        scrape_interval = "30s"
+        forward_to      = [prometheus.remote_write.grafanacloud.receiver]
+      }
+
+      // Per-pod CPU and memory, straight from each node's kubelet (cAdvisor).
+      discovery.kubernetes "nodes" { role = "node" }
+      discovery.relabel "kubelet" {
+        targets = discovery.kubernetes.nodes.targets
+        rule {
+          source_labels = ["__meta_kubernetes_node_address_InternalIP"]
+          replacement   = "$1:10250"
+          target_label  = "__address__"
+        }
+      }
+      prometheus.scrape "cadvisor" {
+        targets           = discovery.relabel.kubelet.output
+        scheme            = "https"
+        metrics_path      = "/metrics/cadvisor"
+        scrape_interval   = "30s"
+        bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+        tls_config { insecure_skip_verify = true }
+        forward_to        = [prometheus.relabel.cadvisor.receiver]
+      }
+      prometheus.relabel "cadvisor" {
+        rule {
+          source_labels = ["__name__", "namespace"]
+          regex         = "(container_cpu_usage_seconds_total|container_memory_working_set_bytes);pulse"
+          action        = "keep"
+        }
+        forward_to = [prometheus.remote_write.grafanacloud.receiver]
+      }
+
+      prometheus.remote_write "grafanacloud" {
+        external_labels = { cluster = "portfolio-lab" }
+        endpoint {
+          url = sys.env("GC_PROM_URL") + "/push"
+          basic_auth {
+            username = sys.env("GC_PROM_USER")
+            password = sys.env("GC_WRITE_TOKEN")
+          }
+        }
+      }
+
+      // ---------- logs (pulse only: Grafana is public) ----------
+      discovery.kubernetes "logpods" {
+        role = "pod"
+        namespaces { names = ["pulse"] }
+      }
+      discovery.relabel "logs" {
+        targets = discovery.kubernetes.logpods.targets
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+          target_label  = "app"
+        }
+      }
+      loki.source.kubernetes "pods" {
+        targets    = discovery.relabel.logs.output
+        forward_to = [loki.process.json.receiver]
+      }
+      loki.process "json" {
+        stage.json { expressions = { level = "level" } }
+        stage.labels { values = { level = "" } }
+        forward_to = [loki.write.grafanacloud.receiver]
+      }
+      loki.write "grafanacloud" {
+        external_labels = { cluster = "portfolio-lab" }
+        endpoint {
+          url = sys.env("GC_LOKI_URL") + "/loki/api/v1/push"
+          basic_auth {
+            username = sys.env("GC_LOKI_USER")
+            password = sys.env("GC_WRITE_TOKEN")
+          }
+        }
+      }
+  resources:
+    requests: { cpu: 20m, memory: 80Mi }
+    limits: { memory: 224Mi }
+controller:
+  type: deployment
+  replicas: 1

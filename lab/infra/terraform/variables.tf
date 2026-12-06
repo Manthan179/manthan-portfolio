@@ -28,6 +28,12 @@ variable "admin_cidr" {
   }
 }
 
+variable "arm_enabled" {
+  description = "Create the optional 4 OCPU / 24 GB ARM node (needs Oracle capacity)."
+  type        = bool
+  default     = false
+}
+
 variable "instance_ocpus" {
   description = "Always Free allows 4 Ampere OCPUs and 24 GB in total."
   type        = number

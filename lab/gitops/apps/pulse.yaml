@@ -14,6 +14,11 @@ spec:
     helm:
       valuesObject:
         allowedOrigins: "https://manthanprajapati.com,https://manthan179.github.io,http://localhost:4321"
+        # Free-tier cluster: SLO numbers come from Grafana Cloud (read-only token).
+        prometheusUrl: "https://prometheus-prod-32-prod-ca-east-0.grafana.net/api/prom"
+        prometheusAuthSecret: pulse-prometheus
+        serviceMonitor:
+          enabled: false
   destination:
     server: https://kubernetes.default.svc
     namespace: pulse

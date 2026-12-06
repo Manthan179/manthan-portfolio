@@ -4,3 +4,6 @@ gitops_repo: https://github.com/Manthan179/manthan-portfolio.git
 # Pod and Service ranges (k3s defaults). They must not overlap the VCN (10.0.0.0/16).
 k3s_cluster_cidr: 10.42.0.0/16
 k3s_service_cidr: 10.43.0.0/16
+vcn_cidr: 10.0.0.0/16
+# 1 GB nodes: a swap file keeps a memory spike from killing pods.
+swap_size_mb: 2048
