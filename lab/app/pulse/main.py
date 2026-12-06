@@ -128,7 +128,7 @@ async def pods(request: Request):
 
 
 @app.post("/api/chaos/kill-pod")
-async def kill_pod(request: Request):
+async def kill_pod(request: Request, name: str | None = None):
     """Delete one replica so visitors can watch the Deployment replace it.
 
     Guards: every replica must be Ready, a short cooldown per replica, and
@@ -149,9 +149,17 @@ async def kill_pod(request: Request):
         CHAOS_REFUSED.labels("not_healthy").inc()
         raise HTTPException(409, "A pod is still recovering. Wait until all pods are Ready.")
 
-    # Prefer a pod other than the one answering, so this response gets back.
-    others = [p for p in items if p["name"] != POD_NAME] or items
-    victim = random.choice(others)
+    if name is not None:
+        # A visitor clicked a specific pod. Only pods of this Deployment can be chosen.
+        match = [p for p in items if p["name"] == name]
+        if not match:
+            CHAOS_REFUSED.labels("unknown_pod").inc()
+            raise HTTPException(404, "No such pod in this deployment.")
+        victim = match[0]
+    else:
+        # Prefer a pod other than the one answering, so this response gets back.
+        others = [p for p in items if p["name"] != POD_NAME] or items
+        victim = random.choice(others)
     try:
         await kube.delete_pod(victim["name"])
     except KubeError as e:

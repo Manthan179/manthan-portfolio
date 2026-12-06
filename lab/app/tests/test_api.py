@@ -91,3 +91,17 @@ def test_summarize_pod():
     }
     s = summarize(raw)
     assert s["ready"] and s["restarts"] == 2 and not s["terminating"]
+
+
+def test_kill_specific_pod(client):
+    kube = FakeKube([pod("a"), pod("b"), pod("c")])
+    client.app.state.kube = kube
+    assert client.post("/api/chaos/kill-pod?name=c").json()["killed"] == "c"
+    assert kube.deleted == ["c"]
+
+
+def test_kill_unknown_pod_refused(client):
+    kube = FakeKube([pod("a"), pod("b")])
+    client.app.state.kube = kube
+    assert client.post("/api/chaos/kill-pod?name=kube-apiserver").status_code == 404
+    assert kube.deleted == []

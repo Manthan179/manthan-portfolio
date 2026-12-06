@@ -1,0 +1,66 @@
+---
+// Latest GitHub Actions runs of this repository, read live from the public GitHub API.
+const repo = "Manthan179/manthan-portfolio";
+---
+<div class="feed card" id="feed" data-repo={repo}>
+  <div class="feed-head">
+    <h3>Pipeline, live from GitHub</h3>
+    <a class="mono" href={`https://github.com/${repo}/actions`}>all runs →</a>
+  </div>
+  <ol class="runs" id="runs" aria-live="polite">
+    <li class="run sk"></li><li class="run sk"></li><li class="run sk"></li><li class="run sk"></li>
+  </ol>
+  <p class="feed-note muted" id="feed-note">Every push runs tests, linters and security scans. A merge that changes the API builds an image and commits its tag. Argo CD deploys it.</p>
+</div>
+
+<style is:global>
+  .feed { display: flex; flex-direction: column; gap: 4px; }
+  .feed-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .feed-head h3 { margin: 0; }
+  .feed-head a { font-size: 0.78rem; }
+  .runs { list-style: none; margin: 0 0 8px; padding: 0; }
+  .run { display: grid; grid-template-columns: 18px 1fr auto; gap: 4px 12px; align-items: start; padding: 11px 0; border-bottom: 1px solid var(--line); min-height: 58px; }
+  .run:last-child { border-bottom: 0; }
+  .run.sk { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 3%), transparent); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .run .st { width: 18px; height: 18px; margin-top: 2px; }
+  .run .st.success { color: var(--ok); } .run .st.failure { color: var(--bad); } .run .st.running { color: var(--warn); animation: spin 1s linear infinite; }
+  .run .msg { font-size: 0.9rem; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-decoration: none; }
+  .run .msg:hover { text-decoration: underline; }
+  .run .meta { grid-column: 2; font: 0.72rem var(--mono); color: var(--ink-3); }
+  .run .when { font: 0.72rem var(--mono); color: var(--ink-3); white-space: nowrap; }
+  .feed-note { font-size: 0.85rem; margin: 0; }
+</style>
+
+<script>
+  const el = document.getElementById("feed")!;
+  const list = document.getElementById("runs")!;
+  const repo = el.dataset.repo!;
+  const ico = {
+    success: '<svg class="st success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-label="passed"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>',
+    failure: '<svg class="st failure" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-label="failed"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+    running: '<svg class="st running" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-label="running"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
+  };
+  const ago = (iso: string) => {
+    const s = (Date.now() - Date.parse(iso)) / 1000;
+    return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`;
+  };
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  async function load() {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=6&exclude_pull_requests=true`, { headers: { Accept: "application/vnd.github+json" } });
+      if (!r.ok) throw new Error(String(r.status));
+      const { workflow_runs } = await r.json();
+      if (!workflow_runs?.length) throw new Error("empty");
+      list.innerHTML = workflow_runs.slice(0, 5).map((w: any) => {
+        const st = w.status !== "completed" ? "running" : w.conclusion === "success" ? "success" : w.conclusion === "skipped" ? "success" : "failure";
+        const msg = (w.head_commit?.message ?? w.display_title ?? "").split("\n")[0];
+        return `<li class="run">${ico[st as keyof typeof ico]}<a class="msg" href="${esc(w.html_url)}">${esc(msg)}</a><span class="when">${ago(w.run_started_at ?? w.created_at)}</span><span class="meta">${esc(w.name)} · ${esc(w.head_sha.slice(0, 7))}${st === "running" ? " · running now" : ""}</span></li>`;
+      }).join("");
+    } catch {
+      list.innerHTML = `<li class="run" style="grid-template-columns:1fr"><span class="msg" style="white-space:normal">Pipeline history is on <a href="https://github.com/${repo}/actions">GitHub Actions</a>.</span></li>`;
+    }
+  }
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 60000);
+</script>

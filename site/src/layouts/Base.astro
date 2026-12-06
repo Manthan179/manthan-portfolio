@@ -3,16 +3,15 @@ import "../styles/global.css";
 interface Props { title?: string; description?: string; current?: string }
 const {
   title = "Manthan Prajapati, DevOps / SRE engineer",
-  description = "DevOps and SRE engineer in Montreal. 2.5 years running production systems on Linux and AWS, including a hospital oncology system at CHUM. This site runs on a live Kubernetes lab you can poke at.",
+  description = "DevOps and SRE engineer in Montreal. 2.5 years running production systems on Linux and AWS, including a hospital oncology system at CHUM. This site runs on a live Kubernetes cluster you can break.",
   current = "",
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const nav = [
-  { href: "/#live", label: "Live lab", key: "live" },
+  { href: "/#lab", label: "Live lab", key: "live" },
   { href: "/#work", label: "Work", key: "work" },
-  { href: "/#skills", label: "Skills", key: "skills", optional: true },
-  { href: "/work/this-site/", label: "How it's built", key: "how" },
-  { href: "/#contact", label: "Contact", key: "contact" },
+  { href: "/#about", label: "About", key: "about", optional: true },
+  { href: "/work/this-site/", label: "How it's built", key: "how", optional: true },
 ];
 ---
 <!doctype html>
@@ -23,7 +22,7 @@ const nav = [
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#fbfbfa" />
+    <meta name="theme-color" content="#07090d" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -31,6 +30,7 @@ const nav = [
     <meta property="og:image" content={new URL("/og.png", Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>document.documentElement.classList.add("js");</script>
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org", "@type": "Person", name: "Manthan Prajapati",
       jobTitle: "DevOps Engineer", address: { "@type": "PostalAddress", addressLocality: "Montreal", addressRegion: "QC", addressCountry: "CA" },
@@ -42,11 +42,12 @@ const nav = [
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/">Manthan Prajapati</a>
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">MP</span><span>Manthan Prajapati</span></a>
         <nav class="site-nav" aria-label="Main">
           {nav.map((n) => (
             <a href={n.href} class={n.optional ? "optional" : undefined} aria-current={current === n.key ? "page" : undefined}>{n.label}</a>
           ))}
+          <a class="nav-cta" href="/#contact">Contact</a>
         </nav>
       </div>
     </header>
@@ -55,14 +56,21 @@ const nav = [
     </main>
     <footer class="site-footer">
       <div class="wrap">
-        <span>Manthan Prajapati · Montreal, QC</span>
+        <span>© 2026 Manthan Prajapati · Montreal, QC · Served by GitHub Pages and a Kubernetes cluster I built.</span>
         <ul>
-          <li><a href="mailto:manthan7393@gmail.com">manthan7393@gmail.com</a></li>
+          <li><a href="mailto:manthan7393@gmail.com">Email</a></li>
           <li><a href="https://www.linkedin.com/in/manthanprajapati17">LinkedIn</a></li>
           <li><a href="https://github.com/Manthan179/manthan-portfolio">Source code</a></li>
           <li><a href="/resume.pdf">Resume (PDF)</a></li>
         </ul>
       </div>
     </footer>
+    <script>
+      // Fade sections in once as they enter the viewport (skipped with reduced motion via CSS).
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      }, { rootMargin: "0px 0px -8% 0px" });
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+    </script>
   </body>
 </html>
