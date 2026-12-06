@@ -1,9 +1,13 @@
 ---
 layout: ../../layouts/Case.astro
 title: Safer releases on locked-down hospital servers
-summary: The CHUM system ships through GitLab CI and Ansible onto on-premises servers with no internet-facing cloud. I hardened that pipeline with image scanning, pinned base images, a working rollback and no secrets in logs.
+summary: The CHUM system ships through GitLab CI and Ansible onto on-premises servers with no internet-facing cloud. I hardened that pipeline with image scanning, pinned base images, a reliable rollback and no secrets in logs.
 role: Hardened an existing pipeline that teammates had originally built, and added release checks. I support the production releases.
 stack: GitLab CI, Ansible, Docker, Harbor registry, HashiCorp Vault, Alembic migrations, Nginx, API gateway, single sign-on, Trivy
+result:
+  - "**4 production releases** between late August and October 2026"
+  - "The first carried **58 backend and 118 frontend commits**"
+  - "Image scanning, a digest-pinned base image, a reliable rollback and no secrets in deploy logs"
 when: 2025 – 2026
 ---
 

@@ -4,6 +4,10 @@ title: "Will it hold 50 users? Load-testing a clinical system"
 summary: Before more care teams joined, I load-tested the CHUM oncology system and tuned its PostgreSQL server. Result at the 50-user target was p95 1.31 s with 0 errors, and a measured limit of about 100 users.
 role: Led the scalability review, the server tuning runbook and the k6 load tests on pre-production.
 stack: k6, PostgreSQL 15, Linux (LVM, rsync), VMware snapshots, FastAPI
+result:
+  - "50-user target passed: worklist p95 **1.31 s**, **0 errors**"
+  - "Limit measured near **100 users**; the bottleneck was the single app worker, not the database"
+  - "100 held WebSockets left **0** leaked sessions"
 when: May – August 2026
 ---
 

@@ -4,6 +4,10 @@ title: One AWS account per client, built and torn down from GitHub
 summary: For a serverless registration product, each client gets its own AWS account. I wrote the infrastructure as code and the GitHub workflows that create and destroy the test environment and deploy to clients behind an approval gate.
 role: Wrote all of the infrastructure code and CI/CD workflows for the product (49 of 49 commits on those paths).
 stack: OpenTofu (Terraform language), AWS Organizations, Lambda (Node 22), API Gateway, DynamoDB, Cognito, SES, S3 + CloudFront, KMS, AWS Budgets, GitHub Actions
+result:
+  - "**One AWS account per client**, all from the same OpenTofu modules"
+  - "Test environment built and destroyed by a workflow; client deploys need a recorded approval"
+  - "A **$20 / month** budget alert on every account"
 when: 2026
 ---
 

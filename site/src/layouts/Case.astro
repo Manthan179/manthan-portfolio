@@ -13,8 +13,11 @@ const card = i >= 0 ? work[i] : null;
     <div class="wrap narrow">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/#work">Case studies</a></nav>
       <h1>{frontmatter.title}</h1>
-      {card && (
-        <div class="hero-metric"><div><b>{card.metric}</b><span>{card.metricLabel}</span></div></div>
+      {frontmatter.result && (
+        <section class="result-box" aria-label="Result">
+          <p class="result-k mono">Result</p>
+          <ul>{frontmatter.result.map((r: string) => <li set:html={r.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")} />)}</ul>
+        </section>
       )}
       <div class="tldr">
         <dl>

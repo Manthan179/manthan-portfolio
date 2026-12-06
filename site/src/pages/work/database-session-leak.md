@@ -4,6 +4,10 @@ title: Tracing a database session leak in a hospital system
 summary: A clinical oncology system at CHUM was slowly running out of database connections. I traced it to sessions held open by WebSocket and streaming connections, led the fix, and verified it in production. Leaking sessions went from 15 to 0.
 role: Led the diagnosis, the root-cause analysis and the fix with the development team (using AI-assisted code review), and wrote the incident record.
 stack: PostgreSQL 15, FastAPI, SQLAlchemy, WebSockets / Server-Sent Events, Docker, on-premises Linux servers
+result:
+  - "**15 → 0** sessions left idle in transaction, verified in production"
+  - "Connection pool resized to 50 + 50, below the database's limit of 97"
+  - "Removing a permission takes effect in about **1.3 s**, even with the new user cache"
 when: July 2026
 ---
 

@@ -81,7 +81,7 @@ code { font-size: 0.88em; background: var(--surface-2); border: 1px solid var(--
   .brand span:last-child { white-space: nowrap; }
 }
 
-section { padding: 96px 0; position: relative; }
+section { padding: 72px 0; position: relative; }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 500 0.8rem/1 var(--mono); color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 16px; }
 .eyebrow::before { content: ""; width: 18px; height: 1px; background: currentColor; }
 .lead { font-size: 1.15rem; color: var(--ink-2); max-width: 60ch; }
@@ -156,3 +156,10 @@ section { padding: 96px 0; position: relative; }
 .next-prev small { display: block; color: var(--ink-3); font: 0.78rem var(--mono); margin-bottom: 4px; }
 .next-prev .r { text-align: right; }
 @media (max-width: 640px) { .next-prev { grid-template-columns: 1fr; } .next-prev .r { text-align: left; } }
+
+/* Case study: result first, for skimmers */
+.result-box { margin: 26px 0 8px; padding: 18px 22px; border: 1px solid rgb(94 234 212 / 30%); border-left: 3px solid var(--accent); border-radius: 12px; background: rgb(94 234 212 / 5%); }
+.result-k { margin: 0 0 8px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.result-box ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.result-box li { color: var(--ink-2); }
+.result-box b { color: var(--ink); font-weight: 650; }

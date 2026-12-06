@@ -4,6 +4,10 @@ title: A dev environment that exists only while someone uses it
 summary: A hand-built AWS dev environment cost about $115 a month even when stopped and shared no code with production. I rebuilt it from the production templates so it can be switched off completely. Idle cost is now about $10–15 a month.
 role: Designed and built it (72 of 76 commits on the infrastructure code), wrote the decision record and the tests.
 stack: AWS CloudFormation (nested stacks), ECS Fargate, RDS PostgreSQL, ALB, VPC/NAT, Cognito, API Gateway WebSockets, Lambda, EventBridge Scheduler, SNS, GitHub Actions with OIDC, pytest
+result:
+  - "Idle cost **~$115 → ~$10–15 a month** (about 90 % less)"
+  - "Rebuild from nothing: one button, **15–25 minutes**"
+  - "Shuts down at 18:00 on its own; GitHub signs in with OIDC, so no AWS keys are stored"
 when: September – October 2026
 ---
 

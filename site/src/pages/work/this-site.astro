@@ -4,6 +4,12 @@ const frontmatter = {
   title: "This site: a Kubernetes lab you can break",
   summary: "The portfolio's live panel is built to be served by a small API on a k3s cluster built for Oracle Cloud's free tier: Terraform for the infrastructure, Ansible for the servers, GitHub Actions for delivery with Argo CD set up for GitOps, and Alloy shipping metrics and logs to Grafana Cloud, with a written SLO.",
   role: "Built it end to end as a personal project to practise, in public, the tools my day job doesn't use yet (Kubernetes, GitOps, Prometheus).",
+  result: [
+    "Runs today as an **interactive demo** that replays a real recorded run; the cloud node provisions itself when Oracle free capacity appears",
+    "In the recorded run, a deleted pod was replaced in **3.3–3.7 s**",
+    "Game day on the local lab: the alert fired in **3 minutes** and the test found **3 real bugs**",
+    "**$0 a month**, with budget alerts and a cost guard that stops servers at $5",
+  ],
   stack: "Terraform, Ansible, k3s (Kubernetes), Helm, Argo CD, GitHub Actions, GHCR, Trivy, Grafana Alloy, Grafana Cloud (Prometheus, Loki), kube-state-metrics, Cloudflare Tunnel, Python / FastAPI, Astro",
 };
 const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
