@@ -38,7 +38,7 @@ The production version of the runbook was written as an execution sheet with a c
 
 ## Step 3: load test with k6
 
-Two scenarios ran at the same time: users browsing the main screens, and **100 WebSockets** held open (the connection type behind the outage in the [previous case study](/work/hospital-outage-connection-leak/)). Pass criteria were set before the run: worklist p95 under 2 s, dashboard p95 under 2.5 s.
+Two scenarios ran at the same time: users browsing the main screens, and **100 WebSockets** held open (the connection type behind the session leak in the [previous case study](/work/database-session-leak/)). Pass criteria were set before the run: worklist p95 under 2 s, dashboard p95 under 2.5 s.
 
 | Real users | Worklist median | Worklist p95 | Dashboard p95 | Errors |
 |---|---|---|---|---|

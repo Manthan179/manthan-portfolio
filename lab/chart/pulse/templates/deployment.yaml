@@ -35,16 +35,25 @@ spec:
             - { name: ALLOWED_ORIGINS, value: {{ .Values.allowedOrigins | quote }} }
             - { name: PROMETHEUS_URL, value: {{ .Values.prometheusUrl | quote }} }
             - { name: CHAOS_COOLDOWN_S, value: {{ .Values.chaosCooldownSeconds | quote }} }
+            - { name: VISITOR_COOLDOWN_S, value: {{ .Values.visitorCooldownSeconds | quote }} }
             - name: POD_NAME
               valueFrom: { fieldRef: { fieldPath: metadata.name } }
             - name: NODE_NAME
               valueFrom: { fieldRef: { fieldPath: spec.nodeName } }
+          # Startup gets up to 60 s before liveness counts: on a busy node, Python can
+          # take ~20 s to boot, and liveness would otherwise restart a pod that's just slow.
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            failureThreshold: 30
           readinessProbe:
             httpGet: { path: /readyz, port: http }
             periodSeconds: 3
+            timeoutSeconds: 2
           livenessProbe:
             httpGet: { path: /healthz, port: http }
             periodSeconds: 10
+            timeoutSeconds: 2
             failureThreshold: 3
           resources: {{- toYaml .Values.resources | nindent 12 }}
           securityContext:

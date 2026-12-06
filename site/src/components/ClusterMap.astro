@@ -35,10 +35,19 @@
     </button>
   </div>
   <p class="legend mono"><span class="k you"></span>your requests <span class="k all"></span>everyone else's (real rate from Prometheus)</p>
-  <p class="offline" id="cmap-offline" hidden>
-    The live lab isn't answering right now. It runs on one free cloud server, so it sometimes goes down for maintenance.
-    The rest of this site works, and you can read <a href="/work/this-site/">how the lab is built</a>.
-  </p>
+  <div class="resting" id="cmap-offline" hidden>
+    <video id="cmap-video" muted loop playsinline preload="none" poster="/demo/pod-delete-poster.jpg" width="556" height="652"
+      aria-label="Recording of the demo: a pod is deleted and Kubernetes replaces it in a few seconds.">
+      <source src="/demo/pod-delete.webm" type="video/webm" />
+      <source src="/demo/pod-delete.mp4" type="video/mp4" />
+    </video>
+    <div class="resting-text">
+      <p class="resting-title">The lab is resting right now</p>
+      <p>It runs on a single free cloud server, so now and then it's down for maintenance. Here's a recording of what you'd see: a pod gets deleted and Kubernetes replaces it in seconds.</p>
+      <p class="muted" id="cmap-video-note">Recorded on a local test copy of the lab, December 2026.</p>
+      <p>Everything else on this page works. You can also read <a href="/work/this-site/">how the lab is built</a>.</p>
+    </div>
+  </div>
 </div>
 
 <style is:global>
@@ -102,7 +111,12 @@
   .legend .k { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-left: 6px; }
   .legend .k.you { background: var(--accent); box-shadow: 0 0 6px var(--accent); margin-left: 0; }
   .legend .k.all { background: #7c8da3; opacity: 0.6; }
-  .offline { margin: 14px 0 0; padding: 12px 14px; background: rgb(251 191 36 / 8%); border: 1px solid rgb(251 191 36 / 30%); border-radius: 10px; color: #fde68a; font-size: 0.9rem; }
+  .resting { margin-top: 4px; }
+  .resting video { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #05070a; display: block; }
+  .resting-text { margin-top: 14px; font-size: 0.92rem; color: var(--ink-2); }
+  .resting-text p { margin: 0 0 8px; }
+  .resting-title { font-weight: 600; color: var(--ink); font-size: 1rem; }
+  .cmap[data-state="down"] .cmap-stage, .cmap[data-state="down"] .cmap-foot, .cmap[data-state="down"] .legend { display: none; }
   .packet { pointer-events: none; }
   @media (max-width: 520px) {
     .node { min-width: 0; padding: 7px 10px; }
@@ -265,8 +279,10 @@
   lab.on("state", (s) => {
     root.dataset.state = s;
     $("cmap-offline").hidden = s !== "down";
+    const v = $<HTMLVideoElement>("cmap-video");
+    if (s === "down") { if (reduced) v.controls = true; else v.play().catch(() => (v.controls = true)); } else v.pause();
     const n = lab.pods.filter((p) => p.ready && !p.terminating).length;
-    $("cmap-status").textContent = s === "up" ? `Live · ${n} of ${n} pods ready` : s === "recovering" ? `Self-healing · ${n} of 3 ready` : s === "down" ? "The live lab is offline" : "Connecting…";
+    $("cmap-status").textContent = s === "up" ? `Live · ${n} of ${n} pods ready` : s === "recovering" ? `Self-healing · ${n} of 3 ready` : s === "down" ? "Lab resting · showing a recording" : "Connecting…";
   });
   lab.on("pods", () => {
     if (lab.state === "up" || lab.state === "recovering") {

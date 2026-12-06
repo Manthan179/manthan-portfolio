@@ -44,7 +44,7 @@ The full reasoning is in [`docs/adr`](docs/adr). The short version:
 
 ## SLO
 
-99.5 % of requests succeed over 7 days, and p95 latency stays under 300 ms. Alerts use multi-window burn rates (fast burn: 14.4× over 1 h and 5 m; slow burn: 6× over 6 h and 1 h). Each alert links to the [runbook](docs/runbooks/pulse.md).
+99.5 % of requests succeed over 7 days, and p95 latency stays under 300 ms. Alerts use multi-window burn rates (fast burn: 14.4× over 1 h and 5 m; slow burn: 6× over 6 h and 1 h). Each alert links to the [runbook](docs/runbooks/pulse.md). A [game day](docs/postmortems/2026-12-06-gameday-missing-rolebinding.md) checked that they fire, and found three bugs.
 
 ## Run it locally
 
@@ -63,4 +63,4 @@ To deploy the real thing, follow [`docs/SETUP.md`](docs/SETUP.md).
 - A second node in another availability domain (the free tier allows splitting 4 cores into 2 × 2).
 - Argo CD Image Updater or Renovate instead of the CI commit, to compare approaches.
 - OpenTelemetry tracing into Grafana Tempo.
-- A recorded game day for each alert, with a postmortem in [`docs/postmortems`](docs/postmortems).
+- Repeat the [first game day](docs/postmortems/2026-12-06-gameday-missing-rolebinding.md) on the real server, and add one per alert.

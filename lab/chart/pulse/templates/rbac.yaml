@@ -1,4 +1,4 @@
-# The API may only list and delete pods, only in its own namespace.
+# The API may only list and delete pods (and use one Lease), only in its own namespace.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -13,6 +13,14 @@ rules:
   - apiGroups: [""]
     resources: [pods]
     verbs: [get, list, delete]
+  # Cluster-wide cooldown for the delete button: one named Lease, nothing else.
+  - apiGroups: [coordination.k8s.io]
+    resources: [leases]
+    resourceNames: [pulse-chaos]
+    verbs: [get, update]
+  - apiGroups: [coordination.k8s.io]
+    resources: [leases]
+    verbs: [create]   # create can't be limited by name; needed once
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

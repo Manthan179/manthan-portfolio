@@ -67,8 +67,9 @@ resource "cloudflare_dns_record" "pages_www" {
   ttl     = 3600
 }
 
-# Edge rate limit on the chaos button (the free plan allows one rule):
-# a visitor can press it a few times, a script cannot hammer it.
+# Edge rate limit on the delete button (the free plan allows one rule, 10 s windows):
+# at most 2 presses per 10 s per visitor before Cloudflare blocks them for 10 s.
+# Behind it, the API adds a 30 s per-visitor and a 15 s cluster-wide cooldown.
 resource "cloudflare_ruleset" "rate_limit" {
   zone_id = data.cloudflare_zone.site.zone_id
   name    = "rate-limit-chaos"
@@ -81,7 +82,7 @@ resource "cloudflare_ruleset" "rate_limit" {
     ratelimit = {
       characteristics     = ["ip.src", "cf.colo.id"]
       period              = 10
-      requests_per_period = 3
+      requests_per_period = 2
       mitigation_timeout  = 10
     }
   }]
