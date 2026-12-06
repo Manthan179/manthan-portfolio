@@ -1,0 +1,8 @@
+- name: Restart ssh
+  ansible.builtin.service:
+    name: ssh
+    state: restarted
+
+- name: Save iptables
+  ansible.builtin.command: netfilter-persistent save
+  changed_when: true

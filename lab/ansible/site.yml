@@ -1,0 +1,9 @@
+# Takes a fresh Ubuntu server to a running, GitOps-managed k3s cluster.
+#   ansible-playbook site.yml --ask-vault-pass
+- name: Harden the server, install k3s, hand over to Argo CD
+  hosts: lab
+  become: true
+  roles:
+    - base
+    - k3s
+    - bootstrap

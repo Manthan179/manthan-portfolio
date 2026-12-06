@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pulse
+  labels: {{- include "pulse.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "pulse.selector" . | nindent 4 }}
+  ports:
+    - { name: http, port: {{ .Values.service.port }}, targetPort: http }

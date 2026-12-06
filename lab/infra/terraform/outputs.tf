@@ -1,0 +1,17 @@
+output "server_public_ip" {
+  value = oci_core_instance.k3s.public_ip
+}
+
+output "tunnel_token" {
+  description = "Feed to Ansible (it becomes a Kubernetes Secret). Never commit it."
+  value       = data.cloudflare_zero_trust_tunnel_cloudflared_token.lab.token
+  sensitive   = true
+}
+
+output "api_url" {
+  value = "https://api.${var.domain}"
+}
+
+output "grafana_url" {
+  value = "https://grafana.${var.domain}"
+}

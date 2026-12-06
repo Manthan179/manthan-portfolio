@@ -1,0 +1,49 @@
+- name: Install Argo CD through the k3s Helm controller
+  ansible.builtin.template:
+    src: argocd-helmchart.yaml.j2
+    dest: /var/lib/rancher/k3s/server/manifests/argocd.yaml
+    mode: "0600"
+
+- name: Wait for the Argo CD Application CRD
+  ansible.builtin.command: k3s kubectl wait --for condition=established crd/applications.argoproj.io --timeout=300s
+  register: bootstrap_crd_wait
+  retries: 10
+  delay: 15
+  until: bootstrap_crd_wait.rc == 0
+  changed_when: false
+
+# Secrets are created here from the encrypted vault, never stored in git.
+- name: Create namespaces for secrets
+  ansible.builtin.shell: |
+    set -o pipefail
+    for ns in cloudflared monitoring; do
+      k3s kubectl create namespace "$ns" --dry-run=client -o yaml | k3s kubectl apply -f -
+    done
+  args:
+    executable: /bin/bash
+  changed_when: false
+
+- name: Create secrets
+  ansible.builtin.shell: |
+    set -o pipefail
+    k3s kubectl -n {{ item.ns }} create secret generic {{ item.name }} {{ item.args }} \
+      --dry-run=client -o yaml | k3s kubectl apply -f -
+  args:
+    executable: /bin/bash
+  loop:
+    - { ns: cloudflared, name: cloudflared-token, args: "--from-literal=token={{ vault_cloudflared_token }}" }
+    - { ns: monitoring, name: grafana-admin, args: "--from-literal=admin-user=admin --from-literal=admin-password={{ vault_grafana_admin_password }}" }
+    - { ns: monitoring, name: alertmanager-smtp, args: "--from-literal=password={{ vault_smtp_password }}" }
+  loop_control:
+    label: "{{ item.ns }}/{{ item.name }}"
+  no_log: true
+  changed_when: false
+
+- name: Hand over to GitOps (apply the root Application)
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://raw.githubusercontent.com/Manthan179/manthan-portfolio/main/lab/gitops/root-app.yaml \
+      | k3s kubectl apply -f -
+  args:
+    executable: /bin/bash
+  changed_when: false

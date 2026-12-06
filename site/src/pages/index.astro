@@ -1,0 +1,130 @@
+---
+import Base from "../layouts/Base.astro";
+import LivePanel from "../components/LivePanel.astro";
+import { work } from "../data/work";
+
+const skills = [
+  ["Kubernetes", "k3s, Helm, Argo CD (GitOps), RBAC, NetworkPolicy, PodDisruptionBudget, probes", "The live lab on this page", "/work/this-site/"],
+  ["Observability", "Prometheus, Grafana, Loki, Alertmanager, SLOs with burn-rate alerts", "The public Grafana dashboard; telemetry added to the CHUM system", "/work/this-site/"],
+  ["AWS", "ECS Fargate, RDS, VPC, ALB, Lambda, API Gateway, Cognito, S3, CloudFront, IAM, CloudWatch", "On-demand dev environment; per-client accounts", "/work/on-demand-dev-environment/"],
+  ["Infrastructure as code", "Terraform, OpenTofu, CloudFormation, Ansible", "This lab (Terraform + Ansible); AWS environments at work", "/work/per-client-aws-accounts/"],
+  ["CI/CD", "GitHub Actions (OIDC, approval gates), GitLab CI, Argo CD", "This repository's pipelines; CHUM release pipeline", "/work/release-hardening-on-prem/"],
+  ["Linux and databases", "Ubuntu, Nginx, PostgreSQL tuning and diagnostics", "Hospital outage and load-test case studies", "/work/hospital-outage-connection-leak/"],
+  ["Reliability", "Incident response, root-cause analysis, load testing (k6), runbooks", "Hospital outage and load-test case studies", "/work/load-testing-a-clinical-system/"],
+  ["Security", "Least-privilege IAM, Vault, image scanning (Trivy), secret scanning, no open ports", "Release hardening; this lab", "/work/release-hardening-on-prem/"],
+];
+---
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">DevOps · SRE · Cloud</p>
+      <h1>Manthan Prajapati</h1>
+      <p class="role">I keep production systems running and make shipping to them boring. 2.5 years on Linux and AWS, including a hospital oncology system at CHUM in Montreal.</p>
+      <ul class="badges">
+        <li class="available">Open to DevOps / SRE / Cloud roles</li>
+        <li>Remote in Canada, or hybrid in Montréal, Toronto, Ottawa</li>
+        <li>AWS Certified Developer – Associate</li>
+      </ul>
+      <div class="cta">
+        <a class="btn primary" href="/resume.pdf">Download resume (PDF)</a>
+        <a class="btn" href="mailto:manthan7393@gmail.com">Email me</a>
+        <a class="btn" href="https://www.linkedin.com/in/manthanprajapati17">LinkedIn</a>
+        <a class="btn" href="https://github.com/Manthan179/manthan-portfolio">Source code</a>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="proof-title">
+    <div class="wrap">
+      <h2 id="proof-title">In 30 seconds</h2>
+      <div class="proof">
+        <div class="card"><div class="big">Hospital production</div><p>I support a clinical oncology system in production at CHUM: incidents, root causes, safe releases.</p></div>
+        <div class="card"><div class="big num">$115 → $10–15</div><p>Monthly cost of an idle AWS dev environment after I rebuilt it as code that exists only when needed.</p></div>
+        <div class="card"><div class="big num">50 users, p95 1.3 s</div><p>Load-tested a clinical system before go-live: 0 errors, and a measured breaking point near 100 users.</p></div>
+        <div class="card"><div class="big">Live Kubernetes</div><p>This site's API runs on a cluster I built. Scroll down and delete one of its pods.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="live" aria-labelledby="live-title">
+    <div class="wrap">
+      <p class="eyebrow">Live, not a screenshot</p>
+      <h2 id="live-title">The lab behind this site</h2>
+      <p class="lead">The numbers below come from a real Kubernetes cluster that I built with Terraform and Ansible and deploy with GitOps. Prometheus measures them in real time. <a href="/work/this-site/">How it works</a>.</p>
+      <LivePanel />
+    </div>
+  </section>
+
+  <section id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <p class="eyebrow">Case studies</p>
+      <h2 id="work-title">What I've done</h2>
+      <p class="lead">Real work, written so a recruiter gets the point from the first line and an engineer gets the detail. Client details are anonymized except CHUM.</p>
+      <div class="cases">
+        {work.map((w) => (
+          <a class="card case" href={`/work/${w.slug}/`}>
+            <h3>{w.title}</h3>
+            <ul class="tags">{w.tags.map((t) => <li>{t}</li>)}</ul>
+            <p class="outcome">{w.outcome}</p>
+            <span class="more">Read the case study</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" aria-labelledby="skills-title">
+    <div class="wrap">
+      <p class="eyebrow">Skills, with proof</p>
+      <h2 id="skills-title">Where you can see each skill</h2>
+      <table class="evidence">
+        <thead><tr><th scope="col">Area</th><th scope="col">Tools</th><th scope="col">Where to see it</th></tr></thead>
+        <tbody>
+          {skills.map(([area, tools, where, href]) => (
+            <tr><td>{area}</td><td>{tools}</td><td><a href={href}>{where}</a></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="experience" aria-labelledby="exp-title">
+    <div class="wrap narrow">
+      <h2 id="exp-title">Experience</h2>
+      <ol class="timeline">
+        <li>
+          <h3>DevOps Engineer, Paultech</h3>
+          <p class="when">Sept 2024 – present · Montreal</p>
+          <p>Software company building healthcare and business products. I support the clinical oncology system in production at CHUM, build and run the AWS environments and CI/CD pipelines for the company's products, and was lead developer on its business platform.</p>
+        </li>
+        <li>
+          <h3>DevOps Intern, Paultech</h3>
+          <p class="when">May – Aug 2024 · Montreal</p>
+          <p>AWS infrastructure tasks (EC2, IAM, S3) and GitLab CI/CD maintenance. Earned both AWS certifications during the internship.</p>
+        </li>
+        <li>
+          <h3>DEC, Computer Science, Collège LaSalle</h3>
+          <p class="when">2024 · Montreal</p>
+        </li>
+      </ol>
+      <h3>Certifications</h3>
+      <p>AWS Certified Developer – Associate · AWS Certified Cloud Practitioner</p>
+      <h3>How I work</h3>
+      <p>I write things down: runbooks, decision records, postmortems. I check before I change production: snapshot first, read-only diagnostics, a rollback ready. I use AI coding assistants every day. I direct the work, review every change, verify it on real systems and own the result.</p>
+      <h3>Languages</h3>
+      <p>English (full professional), French (elementary, learning).</p>
+    </div>
+  </section>
+
+  <section id="contact" aria-labelledby="contact-title">
+    <div class="wrap narrow">
+      <h2 id="contact-title">Let's talk</h2>
+      <p class="lead">Hiring for DevOps, SRE or cloud? I'd like to hear about it. I usually reply the same day.</p>
+      <div class="cta">
+        <a class="btn primary" href="mailto:manthan7393@gmail.com">manthan7393@gmail.com</a>
+        <a class="btn" href="https://www.linkedin.com/in/manthanprajapati17">LinkedIn</a>
+        <a class="btn" href="/resume.pdf">Resume (PDF)</a>
+      </div>
+    </div>
+  </section>
+</Base>

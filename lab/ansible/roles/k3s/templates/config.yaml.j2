@@ -1,0 +1,16 @@
+# Managed by Ansible.
+write-kubeconfig-mode: "0600"
+cluster-cidr: {{ k3s_cluster_cidr }}
+service-cidr: {{ k3s_service_cidr }}
+tls-san:
+  - {{ ansible_host }}
+# Traffic arrives through the Cloudflare Tunnel, so no ingress controller or
+# load balancer is needed.
+disable:
+  - traefik
+  - servicelb
+secrets-encryption: true
+kube-apiserver-arg:
+  - "audit-log-path=/var/log/k3s-audit.log"
+  - "audit-log-maxage=7"
+  - "audit-policy-file=/etc/rancher/k3s/audit-policy.yaml"

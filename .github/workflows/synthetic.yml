@@ -1,0 +1,22 @@
+name: synthetic-check
+# Black-box check from outside the cluster, every 15 minutes. Prometheus inside
+# the cluster cannot notice if the tunnel or DNS is broken; this can.
+# A failed run emails the repo owner (GitHub's default notification).
+on:
+  # Enabled once the lab is deployed (see docs/SETUP.md):
+  # schedule: [{ cron: "*/15 * * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Site, API and dashboard answer
+        run: |
+          set -euo pipefail
+          for url in https://manthanprajapati.dev/ https://api.manthanprajapati.dev/healthz https://grafana.manthanprajapati.dev/api/health; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --retry 2 --retry-delay 5 "$url")
+            echo "$url -> $code"
+            [ "$code" = "200" ] || { echo "::error::$url returned $code"; exit 1; }
+          done

@@ -1,0 +1,27 @@
+# k3s installs any HelmChart dropped in its manifests folder, so no helm
+# binary is needed on the server.
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: argo-cd
+  namespace: kube-system
+spec:
+  repo: https://argoproj.github.io/argo-helm
+  chart: argo-cd
+  version: {{ argocd_chart_version }}
+  targetNamespace: argocd
+  createNamespace: true
+  valuesContent: |
+    dex:
+      enabled: false
+    notifications:
+      enabled: false
+    configs:
+      params:
+        server.insecure: true
+    controller:
+      resources:
+        requests: { cpu: 100m, memory: 256Mi }
+    repoServer:
+      resources:
+        requests: { cpu: 50m, memory: 128Mi }
