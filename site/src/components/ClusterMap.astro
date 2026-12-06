@@ -1,0 +1,290 @@
+---
+// The hero visual: a live map of the request path and the API's pods.
+// Packets are real: one per request this browser makes (bright), plus the rest of the
+// traffic at the rate Prometheus measures (faint). Pods are the real pods.
+---
+<div class="cmap" id="cmap" data-state="connecting">
+  <div class="cmap-top">
+    <p class="cmap-status" role="status"><span class="led" aria-hidden="true"></span><span id="cmap-status">Connecting to the cluster…</span></p>
+    <p class="cmap-ver mono" id="cmap-ver"></p>
+  </div>
+
+  <div class="cmap-stage" id="cmap-stage">
+    <svg class="wires" id="cmap-wires" aria-hidden="true"><g id="cmap-lines"></g><g id="cmap-packets"></g></svg>
+    <div class="tier"><div class="node" data-n="you"><span class="ico" aria-hidden="true">◎</span><b>Your browser</b><small>polling every 2 s</small></div></div>
+    <div class="tier"><div class="node" data-n="edge"><span class="ico" aria-hidden="true">☁</span><b>Cloudflare edge</b><small>TLS · rate limit</small></div></div>
+    <div class="cluster">
+      <span class="cluster-label mono">k3s · 1 ARM node · Oracle Cloud Toronto</span>
+      <div class="tier two">
+        <div class="node" data-n="tunnel"><b>cloudflared</b><small>outbound tunnel</small></div>
+        <div class="node" data-n="svc"><b>Service pulse</b><small>load-balances</small></div>
+      </div>
+      <ul class="pods" id="cmap-pods" aria-label="The API's pods. Select one to delete it."></ul>
+      <p class="side mono" id="cmap-side">Prometheus scrapes every 15 s · Argo CD keeps 3 replicas</p>
+    </div>
+  </div>
+
+  <div class="cmap-foot">
+    <div class="timer" id="cmap-timer" aria-live="polite">
+      <span class="t-label">Try it</span>
+      <span class="t-text">Delete a pod and time how fast Kubernetes replaces it.</span>
+    </div>
+    <button class="btn danger" id="cmap-kill" type="button" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+      <span>Delete a pod</span>
+    </button>
+  </div>
+  <p class="legend mono"><span class="k you"></span>your requests <span class="k all"></span>everyone else's (real rate from Prometheus)</p>
+  <p class="offline" id="cmap-offline" hidden>
+    The live lab isn't answering right now. It runs on one free cloud server, so it sometimes goes down for maintenance.
+    The rest of this site works, and you can read <a href="/work/this-site/">how the lab is built</a>.
+  </p>
+</div>
+
+<style is:global>
+  .cmap { position: relative; background: linear-gradient(180deg, #0c1117, #080b10); border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: 0 30px 80px -30px rgb(0 0 0 / 70%), inset 0 1px 0 rgb(255 255 255 / 4%); }
+  .cmap::before { content: ""; position: absolute; inset: -1px; border-radius: 18px; padding: 1px; background: linear-gradient(140deg, rgb(94 234 212 / 35%), transparent 40%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+  .cmap-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cmap-status { margin: 0; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 9px; }
+  .cmap-ver { margin: 0; font-size: 0.75rem; color: var(--ink-3); }
+  .led { width: 9px; height: 9px; border-radius: 50%; background: #64748b; flex: none; }
+  .cmap[data-state="up"] .led { background: var(--ok); box-shadow: 0 0 0 0 rgb(74 222 128 / 50%); animation: led 2.4s ease-out infinite; }
+  .cmap[data-state="recovering"] .led { background: var(--warn); }
+  .cmap[data-state="down"] .led { background: var(--bad); }
+  @keyframes led { 0% { box-shadow: 0 0 0 0 rgb(74 222 128 / 45%); } 70%, 100% { box-shadow: 0 0 0 8px rgb(74 222 128 / 0%); } }
+
+  .cmap-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 6px 0 4px; }
+  .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .wires .w { stroke: #46596f; stroke-width: 1.5; fill: none; }
+  .wires .w.hot { stroke: rgb(94 234 212 / 45%); }
+  .tier { display: flex; justify-content: center; gap: 18px; position: relative; z-index: 1; width: 100%; }
+  .node { display: flex; flex-direction: column; align-items: center; text-align: center; background: #0f151d; border: 1px solid var(--line-2); border-radius: 12px; padding: 8px 16px; min-width: 150px; transition: border-color 0.3s; }
+  .node b { font-size: 0.88rem; font-weight: 600; }
+  .node small { font: 0.72rem var(--mono); color: var(--ink-3); }
+  .node .ico { font-size: 0.9rem; color: var(--accent); line-height: 1; margin-bottom: 2px; }
+  .node.flash { border-color: rgb(94 234 212 / 55%); }
+  .cluster { position: relative; z-index: 1; width: 100%; border: 1px dashed #2b3746; border-radius: 16px; padding: 30px 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 22px; background: rgb(255 255 255 / 1%); }
+  .cluster-label { position: absolute; top: 9px; left: 14px; font-size: 0.7rem; color: var(--ink-3); }
+  .pods { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 12px; flex-wrap: nowrap; min-height: 86px; width: 100%; }
+  .pods > li { flex: 0 1 112px; min-width: 0; }
+  .pod-b { position: relative; width: 100%; height: 82px; border-radius: 12px; border: 1px solid #1f5a3c; background: rgb(74 222 128 / 6%); color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: inherit; transition: transform 0.18s var(--ease-out), border-color 0.25s, background-color 0.25s, opacity 0.4s; }
+  .pod-b:hover:not([disabled]) { transform: translateY(-2px); border-color: rgb(248 113 113 / 70%); background: rgb(248 113 113 / 10%); }
+  .pod-b:hover:not([disabled]) .pod-hint { opacity: 1; }
+  .pod-b[disabled] { cursor: default; }
+  .pod-b .pod-name { font: 600 0.8rem var(--mono); }
+  .pod-b .pod-state { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; color: var(--ok); }
+  .pod-b .pod-state svg { width: 11px; height: 11px; }
+  .pod-b .pod-age { font: 0.68rem var(--mono); color: var(--ink-3); }
+  .pod-b .pod-hint { position: absolute; bottom: -20px; font-size: 0.68rem; color: #fca5a5; opacity: 0; transition: opacity 0.15s; white-space: nowrap; pointer-events: none; }
+  .pod-b.serving { box-shadow: 0 0 0 1px rgb(94 234 212 / 35%), 0 0 22px -6px rgb(94 234 212 / 55%); }
+  .pod-b.hit { animation: hit 0.5s var(--ease-out); }
+  @keyframes hit { 30% { background: rgb(94 234 212 / 16%); } }
+  .pod-b.starting { border-color: #6b5320; background: rgb(251 191 36 / 7%); }
+  .pod-b.starting .pod-state { color: var(--warn); }
+  .pod-b.starting .pod-state svg { animation: spin 0.9s linear infinite; }
+  .pod-b.terminating { border-color: #6e2a24; background: rgb(248 113 113 / 8%); opacity: 0.6; }
+  .pod-b.terminating .pod-state { color: var(--bad); }
+  .pod-b.enter { animation: podIn 0.45s var(--ease-out); }
+  .pod-b.leave { animation: podOut 0.4s ease-in forwards; }
+  @keyframes podIn { from { opacity: 0; transform: scale(0.7); } }
+  @keyframes podOut { to { opacity: 0; transform: scale(0.6); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .side { margin: 0; font-size: 0.7rem; color: var(--ink-3); text-align: center; }
+
+  .cmap-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .timer { display: flex; flex-direction: column; min-width: 0; flex: 1 1 240px; }
+  .timer .t-label { font: 500 0.72rem var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+  .timer .t-text { font-size: 0.92rem; color: var(--ink-2); }
+  .timer.running .t-label { color: var(--warn); }
+  .timer.done .t-label { color: var(--ok); }
+  .timer .big { font: 650 1.5rem/1.2 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .legend { margin: 12px 0 0; font-size: 0.7rem; color: var(--ink-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .legend .k { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-left: 6px; }
+  .legend .k.you { background: var(--accent); box-shadow: 0 0 6px var(--accent); margin-left: 0; }
+  .legend .k.all { background: #7c8da3; opacity: 0.6; }
+  .offline { margin: 14px 0 0; padding: 12px 14px; background: rgb(251 191 36 / 8%); border: 1px solid rgb(251 191 36 / 30%); border-radius: 10px; color: #fde68a; font-size: 0.9rem; }
+  .packet { pointer-events: none; }
+  @media (max-width: 520px) {
+    .node { min-width: 0; padding: 7px 10px; }
+    .pod-b { height: 78px; }
+    .pod-b .pod-age { font-size: 0.62rem; }
+    .pods { gap: 8px; }
+    .cluster { padding-left: 8px; padding-right: 8px; }
+  }
+</style>
+
+<script>
+  import { getLab, shortPod, fmtAge, type Pod } from "../lib/lab";
+  const lab = getLab();
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const root = $("cmap"), stage = $("cmap-stage"), podsEl = $("cmap-pods");
+  const lines = document.getElementById("cmap-lines") as unknown as SVGGElement;
+  const packets = document.getElementById("cmap-packets") as unknown as SVGGElement;
+  const killBtn = $<HTMLButtonElement>("cmap-kill"), timer = $("cmap-timer");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NS = "http://www.w3.org/2000/svg";
+  const els = new Map<string, HTMLLIElement>();
+  const icon = {
+    ready: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+    starting: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
+    terminating: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  };
+  let busy = false;
+
+  // ---- geometry: centre points of each node, relative to the stage
+  function pt(el: Element, edge: "top" | "bottom" | "center" | "left" | "right" = "center") {
+    const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+    let x = r.left - s.left + r.width / 2;
+    let y = edge === "top" ? r.top - s.top : edge === "bottom" ? r.bottom - s.top : r.top - s.top + r.height / 2;
+    if (edge === "left") x = r.left - s.left;
+    if (edge === "right") x = r.right - s.left;
+    return [x, y] as [number, number];
+  }
+  const node = (n: string) => stage.querySelector(`[data-n="${n}"]`)!;
+  function route(podName?: string): [number, number][] {
+    const target = (podName && els.get(podName)?.querySelector("button")) || podsEl.querySelector("button");
+    if (!target) return [];
+    const you = pt(node("you"), "bottom"), edgeT = pt(node("edge"), "top"), edgeB = pt(node("edge"), "bottom");
+    const tunT = pt(node("tunnel"), "top"), tunR = pt(node("tunnel"), "right"), svcL = pt(node("svc"), "left");
+    const svcB = pt(node("svc"), "bottom"), pod = pt(target, "top"), mid = (svcB[1] + pod[1]) / 2;
+    // browser -> edge -> (down, across) -> tunnel -> service -> (down, across) -> pod
+    const bend = (edgeB[1] + tunT[1]) / 2;
+    return [you, edgeT, edgeB, [edgeB[0], bend], [tunT[0], bend], tunT, tunR, svcL, svcB, [svcB[0], mid], [pod[0], mid], pod];
+  }
+  function drawWires() {
+    lines.replaceChildren();
+    const line = (pts: [number, number][], hot = false) => {
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", "M" + pts.map((q) => q.join(" ")).join(" L"));
+      p.setAttribute("class", hot ? "w hot" : "w");
+      lines.appendChild(p);
+    };
+    const r = route(); if (!r.length) return;
+    line(r.slice(0, 2)); line(r.slice(2, 6)); line(r.slice(6, 8));
+    podsEl.querySelectorAll("button").forEach((b) => {
+      const pod = pt(b, "top"), svc = r[8], mid = (svc[1] + pod[1]) / 2;
+      line([svc, [svc[0], mid], [pod[0], mid], pod]);
+    });
+  }
+
+  // ---- packets: animate a dot along the route
+  function packet(podName: string | undefined, mine: boolean) {
+    if (reduced || document.hidden) return;
+    const pts = route(podName); if (pts.length < 2) return;
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("r", mine ? "3.2" : "2.2");
+    c.setAttribute("class", "packet");
+    c.setAttribute("fill", mine ? "#5eead4" : "#7c8da3");
+    if (mine) c.setAttribute("style", "filter: drop-shadow(0 0 4px #5eead4)");
+    c.setAttribute("opacity", mine ? "1" : "0.55");
+    packets.appendChild(c);
+    let total = 0; const lens = [0];
+    for (let i = 1; i < pts.length; i++) { total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); lens.push(total); }
+    const frames = pts.map((p, i) => ({ transform: `translate(${p[0]}px, ${p[1]}px)`, offset: total ? lens[i] / total : i / (pts.length - 1) }));
+    const a = c.animate(frames, { duration: mine ? 900 : 1300, easing: "cubic-bezier(.4,0,.2,1)" });
+    a.onfinish = () => {
+      c.remove();
+      const li = podName && els.get(podName);
+      if (mine && li) { const b = li.querySelector("button")!; b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); }
+    };
+  }
+
+  // ---- pods
+  function renderPods(pods: Pod[], servedBy: string) {
+    const seen = new Set<string>();
+    for (const p of pods) {
+      seen.add(p.name);
+      const s = p.terminating ? "terminating" : p.ready ? "ready" : "starting";
+      const label = { ready: "Ready", starting: "Starting", terminating: "Stopping" }[s];
+      let li = els.get(p.name);
+      if (!li) {
+        li = document.createElement("li");
+        li.innerHTML = `<button type="button" class="pod-b enter"><span class="pod-name"></span><span class="pod-state"></span><span class="pod-age"></span><span class="pod-hint">delete this pod</span></button>`;
+        li.querySelector("button")!.addEventListener("click", () => kill(p.name));
+        els.set(p.name, li);
+        podsEl.appendChild(li);
+        setTimeout(() => li!.querySelector("button")?.classList.remove("enter"), 500);
+      }
+      const b = li.querySelector("button")!;
+      b.classList.remove("ready", "starting", "terminating");
+      b.classList.add(s);
+      b.classList.toggle("serving", p.name === servedBy);
+      b.disabled = s !== "ready" || busy || !lab.healthy;
+      b.setAttribute("aria-label", `Pod ${shortPod(p.name)}, ${label}, age ${fmtAge(p.age_seconds)}.${b.disabled ? "" : " Delete this pod."}`);
+      li.querySelector(".pod-name")!.textContent = shortPod(p.name);
+      li.querySelector(".pod-state")!.innerHTML = icon[s] + label;
+      li.querySelector(".pod-age")!.textContent = `age ${fmtAge(p.age_seconds)} · ${p.restarts} restarts`;
+    }
+    for (const [name, li] of els) if (!seen.has(name)) {
+      els.delete(name);
+      const b = li.querySelector("button")!; b.classList.add("leave");
+      setTimeout(() => { li.remove(); drawWires(); }, reduced ? 0 : 400);
+    }
+    // keep DOM order sorted so pods don't jump around
+    [...els.entries()].sort(([a], [b]) => a.localeCompare(b)).forEach(([, li]) => podsEl.appendChild(li));
+    requestAnimationFrame(drawWires);
+    killBtn.disabled = busy || !lab.healthy;
+  }
+
+  // ---- kill + timer
+  let t0 = 0, raf = 0;
+  function setTimer(cls: "" | "running" | "done", label: string, html: string) {
+    timer.className = `timer ${cls}`;
+    timer.innerHTML = `<span class="t-label">${label}</span>${html}`;
+  }
+  async function kill(name?: string) {
+    if (busy) return;
+    busy = true; killBtn.disabled = true;
+    killBtn.querySelector("span")!.textContent = "Deleting…";
+    try {
+      const victim = await lab.kill(name);
+      t0 = performance.now();
+      const tick = () => {
+        setTimer("running", `Pod ${shortPod(victim)} deleted · Kubernetes is replacing it`, `<span class="big">${((performance.now() - t0) / 1000).toFixed(1)} s</span>`);
+        raf = requestAnimationFrame(tick);
+      };
+      tick();
+      killBtn.querySelector("span")!.textContent = "Recovering…";
+      setTimeout(() => { if (busy) { cancelAnimationFrame(raf); setTimer("", "Still recovering", `<span class="t-text">Slower than usual. The ReplicasMissing alert fires after 5 minutes.</span>`); reset(); } }, 90000);
+    } catch (e: any) {
+      setTimer("", "Not this time", `<span class="t-text">${e.message}</span>`);
+      reset();
+    }
+  }
+  function reset() { busy = false; killBtn.querySelector("span")!.textContent = "Delete a pod"; killBtn.disabled = !lab.healthy; renderPods(lab.pods, lab.servedBy); }
+  killBtn.addEventListener("click", () => kill());
+
+  lab.on("recovered", ({ seconds, newPod }) => {
+    cancelAnimationFrame(raf);
+    setTimer("done", "Self-healed ✓", `<span class="big">${seconds.toFixed(1)} s</span><span class="t-text">New pod ${shortPod(newPod)} is serving. No human involved.</span>`);
+    reset();
+  });
+  lab.on("pods", ({ pods, servedBy }) => renderPods(pods, servedBy));
+  lab.on("request", ({ servedBy, ok }) => { if (ok) packet(servedBy, true); });
+  lab.on("status", (s) => { $("cmap-ver").textContent = `v${s.version} · ${s.commit}`; });
+  lab.on("state", (s) => {
+    root.dataset.state = s;
+    $("cmap-offline").hidden = s !== "down";
+    const n = lab.pods.filter((p) => p.ready && !p.terminating).length;
+    $("cmap-status").textContent = s === "up" ? `Live · ${n} of ${n} pods ready` : s === "recovering" ? `Self-healing · ${n} of 3 ready` : s === "down" ? "The live lab is offline" : "Connecting…";
+  });
+  lab.on("pods", () => {
+    if (lab.state === "up" || lab.state === "recovering") {
+      const n = lab.pods.filter((p) => p.ready && !p.terminating).length;
+      $("cmap-status").textContent = lab.state === "up" ? `Live · ${n} of ${n} pods ready` : `Self-healing · ${n} of 3 ready`;
+    }
+  });
+
+  // Everyone else's traffic, at the rate Prometheus measures (minus this browser's own ~35/min).
+  let ambientPerSec = 0;
+  lab.on("slo", (m) => { ambientPerSec = Math.min(4, Math.max(0, ((m.requests_per_min ?? 0) - 35) / 60)); });
+  setInterval(() => {
+    if (lab.state !== "up" || !ambientPerSec) return;
+    if (Math.random() < ambientPerSec / 4) {
+      const ready = lab.pods.filter((p) => p.ready && !p.terminating);
+      if (ready.length) packet(ready[Math.floor(Math.random() * ready.length)].name, false);
+    }
+  }, 250);
+
+  new ResizeObserver(() => drawWires()).observe(stage);
+</script>

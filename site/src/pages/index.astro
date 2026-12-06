@@ -1,126 +1,160 @@
 ---
 import Base from "../layouts/Base.astro";
-import LivePanel from "../components/LivePanel.astro";
+import ClusterMap from "../components/ClusterMap.astro";
+import Terminal from "../components/Terminal.astro";
+import DeployFeed from "../components/DeployFeed.astro";
 import { work } from "../data/work";
 
+const proof = [
+  { big: "2.5 yrs", label: "running production on Linux and AWS" },
+  { big: "CHUM", label: "hospital oncology system I support in production" },
+  { big: "~90%", label: "idle cost cut on an AWS dev environment" },
+  { big: "p95 1.31 s", label: "at 50 users, load-tested before go-live" },
+];
 const skills = [
-  ["Kubernetes", "k3s, Helm, Argo CD (GitOps), RBAC, NetworkPolicy, PodDisruptionBudget, probes", "The live lab on this page", "/work/this-site/"],
-  ["Observability", "Prometheus, Grafana, Loki, Alertmanager, SLOs with burn-rate alerts", "The public Grafana dashboard; telemetry added to the CHUM system", "/work/this-site/"],
-  ["AWS", "ECS Fargate, RDS, VPC, ALB, Lambda, API Gateway, Cognito, S3, CloudFront, IAM, CloudWatch", "On-demand dev environment; per-client accounts", "/work/on-demand-dev-environment/"],
-  ["Infrastructure as code", "Terraform, OpenTofu, CloudFormation, Ansible", "This lab (Terraform + Ansible); AWS environments at work", "/work/per-client-aws-accounts/"],
-  ["CI/CD", "GitHub Actions (OIDC, approval gates), GitLab CI, Argo CD", "This repository's pipelines; CHUM release pipeline", "/work/release-hardening-on-prem/"],
-  ["Linux and databases", "Ubuntu, Nginx, PostgreSQL tuning and diagnostics", "Hospital outage and load-test case studies", "/work/hospital-outage-connection-leak/"],
-  ["Reliability", "Incident response, root-cause analysis, load testing (k6), runbooks", "Hospital outage and load-test case studies", "/work/load-testing-a-clinical-system/"],
-  ["Security", "Least-privilege IAM, Vault, image scanning (Trivy), secret scanning, no open ports", "Release hardening; this lab", "/work/release-hardening-on-prem/"],
+  { area: "Kubernetes", items: ["k3s", "Helm", "Argo CD", "RBAC", "NetworkPolicy"], href: "#lab", where: "Running live above" },
+  { area: "Observability", items: ["Prometheus", "Grafana", "Loki", "Alertmanager", "SLOs"], href: "/work/this-site/", where: "Public dashboard" },
+  { area: "AWS", items: ["ECS Fargate", "RDS", "VPC", "Lambda", "Cognito", "IAM"], href: "/work/on-demand-dev-environment/", where: "Dev environment case" },
+  { area: "Infrastructure as code", items: ["Terraform", "OpenTofu", "CloudFormation", "Ansible"], href: "/work/per-client-aws-accounts/", where: "Per-client accounts case" },
+  { area: "CI/CD", items: ["GitHub Actions", "GitLab CI", "OIDC", "Trivy"], href: "/work/release-hardening-on-prem/", where: "Release hardening case" },
+  { area: "Reliability", items: ["Incident response", "RCA", "k6", "PostgreSQL", "Runbooks"], href: "/work/hospital-outage-connection-leak/", where: "Hospital outage case" },
 ];
 ---
 <Base>
+  <!-- HERO: the pitch on the left, the live system on the right -->
   <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">DevOps · SRE · Cloud · Montréal</p>
+        <h1>I keep production running, and make shipping to it <span class="hl">boring</span>.</h1>
+        <p class="lead">I'm <strong>Manthan Prajapati</strong>. For 2.5 years I've run systems on Linux and AWS, including a clinical oncology system at <strong>CHUM</strong> that care teams rely on every day. The cluster on this page is real. Go ahead, break it.</p>
+        <p class="avail"><span class="avail-dot" aria-hidden="true"></span>Open to DevOps / SRE roles · remote in Canada, or hybrid in Montréal, Toronto, Ottawa</p>
+        <div class="cta">
+          <a class="btn primary" href="/resume.pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>
+            Resume (PDF)
+          </a>
+          <a class="btn" href="mailto:manthan7393@gmail.com">Email me</a>
+          <a class="btn" href="https://www.linkedin.com/in/manthanprajapati17">LinkedIn</a>
+        </div>
+        <p class="certs muted">AWS Certified Developer – Associate · AWS Certified Cloud Practitioner</p>
+      </div>
+      <div class="hero-live">
+        <ClusterMap />
+      </div>
+    </div>
+  </section>
+
+  <!-- PROOF STRIP -->
+  <section class="proof-strip" aria-label="At a glance">
     <div class="wrap">
-      <p class="eyebrow">DevOps · SRE · Cloud</p>
-      <h1>Manthan Prajapati</h1>
-      <p class="role">I keep production systems running and make shipping to them boring. 2.5 years on Linux and AWS, including a hospital oncology system at CHUM in Montreal.</p>
-      <ul class="badges">
-        <li class="available">Open to DevOps / SRE / Cloud roles</li>
-        <li>Remote in Canada, or hybrid in Montréal, Toronto, Ottawa</li>
-        <li>AWS Certified Developer – Associate</li>
+      <ul class="proof">
+        {proof.map((p) => <li class="reveal"><b class="num">{p.big}</b><span>{p.label}</span></li>)}
       </ul>
-      <div class="cta">
-        <a class="btn primary" href="/resume.pdf">Download resume (PDF)</a>
-        <a class="btn" href="mailto:manthan7393@gmail.com">Email me</a>
-        <a class="btn" href="https://www.linkedin.com/in/manthanprajapati17">LinkedIn</a>
-        <a class="btn" href="https://github.com/Manthan179/manthan-portfolio">Source code</a>
+    </div>
+  </section>
+
+  <!-- LAB -->
+  <section id="lab" aria-labelledby="lab-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Play with it</p>
+          <h2 id="lab-title">Poke the cluster yourself</h2>
+        </div>
+        <p class="lead">Type real <code>kubectl</code>-style commands against the API behind this site, and watch the pipeline that deploys it. Everything here is live, and the code is <a href="https://github.com/Manthan179/manthan-portfolio">on GitHub</a>.</p>
+      </div>
+      <div class="lab-grid">
+        <div class="reveal"><Terminal /></div>
+        <div class="lab-side reveal">
+          <DeployFeed />
+          <div class="card stack">
+            <h3>What's running</h3>
+            <ul class="stack-list">
+              <li><span>Infrastructure</span>Terraform · Oracle Cloud · Cloudflare</li>
+              <li><span>Server</span>Ansible · Ubuntu · k3s</li>
+              <li><span>Delivery</span>GitHub Actions → GHCR → Argo CD</li>
+              <li><span>Observability</span>Prometheus · Grafana · Loki</li>
+              <li><span>Cost</span>$0 a month, with a budget alert at $1</li>
+            </ul>
+            <div class="stack-links">
+              <a class="btn sm" href="https://grafana.manthanprajapati.dev">Open Grafana ↗</a>
+              <a class="btn sm" href="/work/this-site/">How it's built</a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section aria-labelledby="proof-title">
-    <div class="wrap">
-      <h2 id="proof-title">In 30 seconds</h2>
-      <div class="proof">
-        <div class="card"><div class="big">Hospital production</div><p>I support a clinical oncology system in production at CHUM: incidents, root causes, safe releases.</p></div>
-        <div class="card"><div class="big num">$115 → $10–15</div><p>Monthly cost of an idle AWS dev environment after I rebuilt it as code that exists only when needed.</p></div>
-        <div class="card"><div class="big num">50 users, p95 1.3 s</div><p>Load-tested a clinical system before go-live: 0 errors, and a measured breaking point near 100 users.</p></div>
-        <div class="card"><div class="big">Live Kubernetes</div><p>This site's API runs on a cluster I built. Scroll down and delete one of its pods.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="live" aria-labelledby="live-title">
-    <div class="wrap">
-      <p class="eyebrow">Live, not a screenshot</p>
-      <h2 id="live-title">The lab behind this site</h2>
-      <p class="lead">The numbers below come from a real Kubernetes cluster that I built with Terraform and Ansible and deploy with GitOps. Prometheus measures them in real time. <a href="/work/this-site/">How it works</a>.</p>
-      <LivePanel />
-    </div>
-  </section>
-
+  <!-- WORK -->
   <section id="work" aria-labelledby="work-title">
     <div class="wrap">
-      <p class="eyebrow">Case studies</p>
-      <h2 id="work-title">What I've done</h2>
-      <p class="lead">Real work, written so a recruiter gets the point from the first line and an engineer gets the detail. Client details are anonymized except CHUM.</p>
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Case studies</p>
+          <h2 id="work-title">Real problems, real numbers</h2>
+        </div>
+        <p class="lead">Each one opens with the result in plain words, then the engineering. Client details are anonymized, except CHUM.</p>
+      </div>
       <div class="cases">
-        {work.map((w) => (
-          <a class="card case" href={`/work/${w.slug}/`}>
+        {work.map((w, i) => (
+          <a class={`case reveal ${i === 0 ? "feature" : ""}`} href={`/work/${w.slug}/`}>
+            <span class="kind mono">{w.kind}</span>
+            <span class="metric">{w.metric}</span>
+            <span class="metric-label">{w.metricLabel}</span>
             <h3>{w.title}</h3>
-            <ul class="tags">{w.tags.map((t) => <li>{t}</li>)}</ul>
             <p class="outcome">{w.outcome}</p>
-            <span class="more">Read the case study</span>
+            <ul class="tags">{w.tags.map((t) => <li>{t}</li>)}</ul>
+            <span class="more">Read the case study <span aria-hidden="true">→</span></span>
           </a>
         ))}
       </div>
     </div>
   </section>
 
-  <section id="skills" aria-labelledby="skills-title">
-    <div class="wrap">
-      <p class="eyebrow">Skills, with proof</p>
-      <h2 id="skills-title">Where you can see each skill</h2>
-      <table class="evidence">
-        <thead><tr><th scope="col">Area</th><th scope="col">Tools</th><th scope="col">Where to see it</th></tr></thead>
-        <tbody>
-          {skills.map(([area, tools, where, href]) => (
-            <tr><td>{area}</td><td>{tools}</td><td><a href={href}>{where}</a></td></tr>
+  <!-- ABOUT -->
+  <section id="about" aria-labelledby="about-title">
+    <div class="wrap about-grid">
+      <div class="reveal">
+        <p class="eyebrow">About</p>
+        <h2 id="about-title">How I work</h2>
+        <ul class="principles">
+          <li><b>Check before changing production.</b> Snapshot first, read-only diagnostics, a rollback ready.</li>
+          <li><b>Write it down.</b> Runbooks, decision records and postmortems, so the next person, or the next 3 a.m., goes faster.</li>
+          <li><b>Measure, don't guess.</b> A restart that "fixes" an outage is a clue, not a fix.</li>
+          <li><b>Use AI tools, own the result.</b> I work with AI coding assistants every day. I direct the work, review every change and verify it on real systems.</li>
+        </ul>
+        <h3 class="sub">Experience</h3>
+        <ol class="xp">
+          <li><span class="when mono">2024 – now</span><div><b>DevOps Engineer, Paultech</b><p>Healthcare and business software, Montreal. CHUM production support, AWS environments, CI/CD, and lead developer on the business platform.</p></div></li>
+          <li><span class="when mono">2024</span><div><b>DevOps Intern, Paultech</b><p>AWS infrastructure and GitLab CI. Earned both AWS certifications.</p></div></li>
+          <li><span class="when mono">2024</span><div><b>DEC, Computer Science</b><p>Collège LaSalle, Montreal</p></div></li>
+        </ol>
+        <p class="muted small">English (full professional) · French (elementary, learning)</p>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">Skills, with proof</p>
+        <h2>Where you can see each one</h2>
+        <ul class="skills">
+          {skills.map((s) => (
+            <li>
+              <div class="skill-top"><b>{s.area}</b><a href={s.href} class="mono">{s.where} →</a></div>
+              <ul class="tags">{s.items.map((t) => <li>{t}</li>)}</ul>
+            </li>
           ))}
-        </tbody>
-      </table>
+        </ul>
+      </div>
     </div>
   </section>
 
-  <section id="experience" aria-labelledby="exp-title">
-    <div class="wrap narrow">
-      <h2 id="exp-title">Experience</h2>
-      <ol class="timeline">
-        <li>
-          <h3>DevOps Engineer, Paultech</h3>
-          <p class="when">Sept 2024 – present · Montreal</p>
-          <p>Software company building healthcare and business products. I support the clinical oncology system in production at CHUM, build and run the AWS environments and CI/CD pipelines for the company's products, and was lead developer on its business platform.</p>
-        </li>
-        <li>
-          <h3>DevOps Intern, Paultech</h3>
-          <p class="when">May – Aug 2024 · Montreal</p>
-          <p>AWS infrastructure tasks (EC2, IAM, S3) and GitLab CI/CD maintenance. Earned both AWS certifications during the internship.</p>
-        </li>
-        <li>
-          <h3>DEC, Computer Science, Collège LaSalle</h3>
-          <p class="when">2024 · Montreal</p>
-        </li>
-      </ol>
-      <h3>Certifications</h3>
-      <p>AWS Certified Developer – Associate · AWS Certified Cloud Practitioner</p>
-      <h3>How I work</h3>
-      <p>I write things down: runbooks, decision records, postmortems. I check before I change production: snapshot first, read-only diagnostics, a rollback ready. I use AI coding assistants every day. I direct the work, review every change, verify it on real systems and own the result.</p>
-      <h3>Languages</h3>
-      <p>English (full professional), French (elementary, learning).</p>
-    </div>
-  </section>
-
-  <section id="contact" aria-labelledby="contact-title">
-    <div class="wrap narrow">
-      <h2 id="contact-title">Let's talk</h2>
-      <p class="lead">Hiring for DevOps, SRE or cloud? I'd like to hear about it. I usually reply the same day.</p>
-      <div class="cta">
+  <!-- CONTACT -->
+  <section id="contact" aria-labelledby="contact-title" class="contact">
+    <div class="wrap narrow center reveal">
+      <p class="eyebrow">Contact</p>
+      <h2 id="contact-title">Hiring for DevOps, SRE or cloud?</h2>
+      <p class="lead">I'd like to hear about it. I usually reply the same day.</p>
+      <div class="cta center">
         <a class="btn primary" href="mailto:manthan7393@gmail.com">manthan7393@gmail.com</a>
         <a class="btn" href="https://www.linkedin.com/in/manthanprajapati17">LinkedIn</a>
         <a class="btn" href="/resume.pdf">Resume (PDF)</a>
@@ -128,3 +162,74 @@ const skills = [
     </div>
   </section>
 </Base>
+
+<style>
+  .hero { padding: 72px 0 64px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; }
+  .hero h1 { margin-bottom: 22px; }
+  .hl { background: linear-gradient(90deg, var(--accent), #93c5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero .lead { margin-bottom: 22px; }
+  .hero .lead strong { color: var(--ink); font-weight: 600; }
+  .avail { display: inline-flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--ink-2); background: rgb(74 222 128 / 7%); border: 1px solid rgb(74 222 128 / 22%); padding: 7px 14px; border-radius: 999px; margin-bottom: 26px; }
+  .avail-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cta.center { justify-content: center; }
+  .certs { font-size: 0.85rem; margin: 22px 0 0; }
+  @media (max-width: 980px) { .hero-grid { grid-template-columns: 1fr; gap: 40px; } .hero { padding-top: 48px; } }
+
+  .proof-strip { padding: 8px 0 24px; }
+  .proof { list-style: none; margin: 0; padding: 26px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .proof li { display: flex; flex-direction: column; gap: 4px; }
+  .proof b { font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 650; letter-spacing: -0.035em; line-height: 1.1; white-space: nowrap; }
+  .proof span { color: var(--ink-3); font-size: 0.9rem; }
+  @media (max-width: 760px) { .proof { grid-template-columns: 1fr 1fr; } }
+
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .lab-side { display: flex; flex-direction: column; gap: 20px; }
+  @media (max-width: 980px) { .lab-grid { grid-template-columns: 1fr; } }
+  .stack h3 { margin-bottom: 12px; }
+  .stack-list { list-style: none; margin: 0 0 16px; padding: 0; font-size: 0.9rem; }
+  .stack-list li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+  .stack-list li:last-child { border-bottom: 0; }
+  .stack-list span { color: var(--ink-3); font: 0.78rem/1.9 var(--mono); }
+  .stack-links { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 1000px) { .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .cases { grid-template-columns: 1fr; } }
+  .case { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); background: linear-gradient(180deg, var(--surface), var(--bg-2)); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; transition: border-color 0.2s, transform 0.25s var(--ease-out), box-shadow 0.25s; min-width: 0; }
+  .case:hover { border-color: rgb(94 234 212 / 40%); transform: translateY(-3px); box-shadow: 0 20px 40px -24px rgb(94 234 212 / 35%); }
+  .case .kind { font-size: 0.72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 18px; }
+  .case .metric { font-size: 2rem; font-weight: 650; letter-spacing: -0.035em; line-height: 1.05; color: var(--accent); white-space: nowrap; }
+  .case .metric-label { font-size: 0.85rem; color: var(--ink-3); margin: 4px 0 18px; }
+  .case h3 { font-size: 1.08rem; margin-bottom: 8px; }
+  .case .outcome { color: var(--ink-2); font-size: 0.93rem; flex: 1; margin-bottom: 16px; }
+  .case .more { font-size: 0.9rem; font-weight: 600; color: var(--accent); margin-top: 14px; }
+  .case:hover .more span { transform: translateX(3px); }
+  .case .more span { display: inline-block; transition: transform 0.2s var(--ease-out); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .tags li { font: 500 0.72rem/1.7 var(--mono); background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); padding: 1px 8px; border-radius: 6px; }
+
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  @media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; gap: 56px; } }
+  .principles { list-style: none; padding: 0; margin: 0 0 36px; display: grid; gap: 14px; }
+  .principles li { color: var(--ink-2); padding-left: 18px; border-left: 2px solid var(--line-2); }
+  .principles b { color: var(--ink); font-weight: 600; display: block; }
+  .sub { margin-bottom: 14px; }
+  .xp { list-style: none; padding: 0; margin: 0 0 18px; }
+  .xp li { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .xp .when { font-size: 0.78rem; color: var(--ink-3); padding-top: 3px; }
+  .xp b { font-weight: 600; }
+  .xp p { margin: 2px 0 0; color: var(--ink-2); font-size: 0.93rem; }
+  .small { font-size: 0.88rem; }
+  .skills { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .skills > li { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .skill-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .skill-top b { font-weight: 600; }
+  .skill-top a { font-size: 0.76rem; }
+
+  .contact { text-align: center; padding-bottom: 120px; }
+  .center { text-align: center; }
+  .contact .lead { margin: 0 auto 26px; }
+  .contact .eyebrow::before { display: none; }
+</style>

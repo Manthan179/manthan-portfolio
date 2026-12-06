@@ -6,12 +6,16 @@ const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
 const i = work.findIndex((w) => w.slug === slug);
 const prev = i > 0 ? work[i - 1] : null;
 const next = i >= 0 && i < work.length - 1 ? work[i + 1] : null;
+const card = i >= 0 ? work[i] : null;
 ---
 <Base title={`${frontmatter.title} · Manthan Prajapati`} description={frontmatter.summary} current="work">
   <article class="article">
     <div class="wrap narrow">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/#work">Case studies</a></nav>
       <h1>{frontmatter.title}</h1>
+      {card && (
+        <div class="hero-metric"><div><b>{card.metric}</b><span>{card.metricLabel}</span></div></div>
+      )}
       <div class="tldr">
         <dl>
           <dt>In one line</dt><dd>{frontmatter.summary}</dd>
@@ -22,8 +26,8 @@ const next = i >= 0 && i < work.length - 1 ? work[i + 1] : null;
       </div>
       <slot />
       <nav class="next-prev" aria-label="More case studies">
-        {prev ? <a href={`/work/${prev.slug}/`}>← {prev.title}</a> : <span />}
-        {next ? <a href={`/work/${next.slug}/`}>{next.title} →</a> : <a href="/#contact">Get in touch →</a>}
+        {prev ? <a href={`/work/${prev.slug}/`}><small>← Previous</small>{prev.title}</a> : <span />}
+        {next ? <a class="r" href={`/work/${next.slug}/`}><small>Next →</small>{next.title}</a> : <a class="r" href="/#contact"><small>Next →</small>Get in touch</a>}
       </nav>
     </div>
   </article>
