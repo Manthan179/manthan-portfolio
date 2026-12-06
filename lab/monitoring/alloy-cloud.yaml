@@ -36,6 +36,9 @@ alloy:
       prometheus.scrape "pods" {
         targets         = discovery.relabel.scrape.output
         scrape_interval = "30s"
+        // kube-state-metrics labels series with the namespace of the object it
+        // describes (pulse); keep that instead of the scraped pod's namespace.
+        honor_labels    = true
         forward_to      = [prometheus.remote_write.grafanacloud.receiver]
       }
 
