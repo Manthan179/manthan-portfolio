@@ -6,12 +6,12 @@ const chips = ["kubectl get pods", "kubectl delete pod --random", "curl /api/sta
 <div class="term" id="term">
   <div class="term-bar">
     <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="mono">visitor@lab: ~</span>
-    <span class="mono term-note">commands become real API calls</span>
+    <span class="mono" style="white-space:nowrap">visitor@lab: ~</span>
+    <span class="mono term-note" id="term-note">commands become real API calls</span>
   </div>
   <div class="term-body" id="term-body" tabindex="-1">
     <div class="term-out" id="term-out" role="log" aria-live="polite" aria-label="Terminal output">
-      <p class="dim">Welcome. This terminal talks to the real cluster behind this site.</p>
+      <p class="dim">Welcome. This terminal talks to the cluster behind this site.</p>
       <p class="dim">Click a command below, or type one. Try <b>help</b>.</p>
     </div>
     <form class="term-line" id="term-form" autocomplete="off">
@@ -29,7 +29,8 @@ const chips = ["kubectl get pods", "kubectl delete pod --random", "curl /api/sta
   .term-bar { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--line); background: #0a0e13; font-size: 0.78rem; color: var(--ink-3); }
   .term-bar .dots { display: inline-flex; gap: 6px; }
   .term-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: #2a3441; }
-  .term-note { margin-left: auto; font-size: 0.7rem; }
+  .term-note { margin-left: auto; font-size: 0.7rem; text-align: right; }
+  @media (max-width: 420px) { .term-note { display: none; } }
   .term-body { height: 330px; overflow-y: auto; padding: 14px 16px 10px; font: 0.84rem/1.55 var(--mono); cursor: text; }
   .term-out p { margin: 0; white-space: pre-wrap; word-break: break-word; }
   .term-out pre { margin: 0; font: inherit; white-space: pre; overflow-x: auto; }
@@ -105,15 +106,20 @@ const chips = ["kubectl get pods", "kubectl delete pod --random", "curl /api/sta
       if (a === "kubectl" && b === "delete" && (c === "pod" || c === "po" || c === "pods")) {
         const target = !d || d === "--random" ? undefined : lab.pods.find((p) => p.name === d || shortPod(p.name) === d)?.name ?? d;
         const victim = await lab.kill(target);
+        if (lab.demo && target && target !== victim) print(`(demo: the recorded run deleted ${esc(shortPod(victim))}, not ${esc(shortPod(target))})`, "dim p");
         print(`pod "${esc(victim)}" deleted`);
         print("Watching… (the map above shows it too)", "dim p");
         const t0 = performance.now();
+        let reported: { seconds: number; newPod: string } | undefined;
+        const stop = lab.on("recovered", (r) => { reported ??= r; });
         await new Promise<void>((res) => {
           const off = setInterval(() => { if (!lab.recovering) { clearInterval(off); res(); } }, 300);
           setTimeout(() => { clearInterval(off); res(); }, 90000);
         });
         const newest = lab.pods.reduce((x, y) => (x.age_seconds < y.age_seconds ? x : y), lab.pods[0]);
-        return print(`✓ ReplicaSet created ${esc(newest?.name ?? "a new pod")}; 3/3 ready after ${((performance.now() - t0) / 1000).toFixed(1)} s`, "ok p");
+        stop();
+        const secs = reported?.seconds ?? (performance.now() - t0) / 1000;
+        return print(`✓ ReplicaSet created ${esc(reported?.newPod ?? newest?.name ?? "a new pod")}; 3/3 ready after ${secs.toFixed(1)} s${lab.demo ? " (recorded)" : ""}`, "ok p");
       }
       if (a === "kubectl") return print(`This sandbox allows get pods, get deploy and delete pod. "${esc(cmd)}" would need more RBAC than the API's ServiceAccount has, by design.`, "warn p");
       if (a === "curl" && b && /\/api\/(status|slo|pods)$/.test(b)) {
@@ -123,7 +129,8 @@ const chips = ["kubectl get pods", "kubectl delete pod --random", "curl /api/sta
       if (cmd === "slo") {
         const m = await lab.call("/api/slo");
         const pct = (v: number | null) => (v == null ? "n/a" : (v * 100).toFixed(3) + " %");
-        return print(`availability (7d)   ${pct(m.availability_7d)}   target 99.5 %\np95 latency (1h)    ${m.p95_latency_ms_1h == null ? "n/a" : Math.round(m.p95_latency_ms_1h) + " ms"}   target < 300 ms\nrequests / min      ${m.requests_per_min == null ? "n/a" : Math.round(m.requests_per_min)}\npods killed (7d)    ${m.chaos_kills_7d == null ? "n/a" : Math.round(m.chaos_kills_7d)}`);
+        const note = m.availability_7d != null && m.availability_7d < 0.995 ? "\n(the 7-day window includes a planned game day, when half the requests failed on purpose)" : "";
+        return print(`availability (7d)   ${pct(m.availability_7d)}   target 99.5 %\np95 latency (1h)    ${m.p95_latency_ms_1h == null ? "n/a" : Math.round(m.p95_latency_ms_1h) + " ms"}   target < 300 ms\nrequests / min      ${m.requests_per_min == null ? "n/a" : Math.round(m.requests_per_min)}\npods killed (7d)    ${m.chaos_kills_7d == null ? "n/a" : Math.round(m.chaos_kills_7d)}${note}`);
       }
       if (["rm", "sudo", "ssh", "sh", "bash", "cat", "ls"].includes(a)) return print("Nice try. This isn't a real shell: commands are translated to a few safe API calls. Type help.", "warn p");
       return print(`command not found: ${esc(a)}. Type help.`, "err p");
@@ -141,5 +148,12 @@ const chips = ["kubectl get pods", "kubectl delete pod --random", "curl /api/sta
     if (e.key === "ArrowDown") { hi = Math.max(hi - 1, -1); input.value = hi < 0 ? "" : history[hi]; e.preventDefault(); }
   });
   body.addEventListener("click", () => { if (!getSelection()?.toString()) input.focus({ preventScroll: true }); });
+  lab.on("state", (st) => {
+    if (st === "demo") {
+      document.getElementById("term-note")!.textContent = "demo: answers from a recorded run";
+      const when = new Date(lab.recordedAt).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+      print(`Demo mode: answers come from a real run recorded on my Kubernetes lab (${when}). Nothing is generated.`, "warn p");
+    }
+  });
   document.querySelectorAll<HTMLButtonElement>(".chip").forEach((b) => b.addEventListener("click", () => enqueue(b.dataset.cmd!)));
 </script>

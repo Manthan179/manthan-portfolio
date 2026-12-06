@@ -9,7 +9,7 @@ const {
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const asset = (f: string) => new URL(import.meta.env.BASE_URL.replace(/\/?$/, "/") + f, Astro.site);
 const nav = [
-  { href: "/#lab", label: "Live lab", key: "live" },
+  { href: "/#lab", label: "Lab demo", key: "live" },
   { href: "/#work", label: "Work", key: "work" },
   { href: "/#about", label: "About", key: "about", optional: true },
   { href: "/work/this-site/", label: "How it's built", key: "how", optional: true },

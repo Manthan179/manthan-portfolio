@@ -2,7 +2,7 @@
 import Case from "../../layouts/Case.astro";
 const frontmatter = {
   title: "This site: a Kubernetes lab you can break",
-  summary: "The portfolio's live panel is served by a small API on a k3s cluster built for Oracle Cloud's free tier: Terraform for the infrastructure, Ansible for the servers, GitHub Actions and Argo CD for delivery, and Alloy shipping metrics and logs to Grafana Cloud, with a written SLO.",
+  summary: "The portfolio's live panel is served by a small API on a k3s cluster built for Oracle Cloud's free tier: Terraform for the infrastructure, Ansible for the servers, GitHub Actions for delivery with Argo CD set up for GitOps, and Alloy shipping metrics and logs to Grafana Cloud, with a written SLO.",
   role: "Built it end to end as a personal project to practise, in public, the tools my day job doesn't use yet (Kubernetes, GitOps, Prometheus).",
   stack: "Terraform, Ansible, k3s (Kubernetes), Helm, Argo CD, GitHub Actions, GHCR, Trivy, Grafana Alloy, Grafana Cloud (Prometheus, Loki), kube-state-metrics, Cloudflare Tunnel, Python / FastAPI, Astro",
 };
@@ -16,7 +16,7 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
   <figure>
     <svg viewBox="0 0 760 500" role="img" aria-labelledby="arch-t arch-d" style="width:100%;height:auto;font-family:var(--font)">
       <title id="arch-t">Architecture of the lab</title>
-      <desc id="arch-d">Visitors load the static site from GitHub Pages. The site calls api.manthanprajapati.com, which Cloudflare routes through an outbound tunnel into a k3s cluster of two free Oracle Cloud VMs. The pulse API runs as three pods. Alloy collects their metrics and logs and ships them to Grafana Cloud, which hosts Prometheus-compatible metrics, Loki logs and the public dashboard. GitHub Actions builds images to GHCR and commits the new tag; Argo CD syncs the cluster from git. Terraform creates the servers and Cloudflare configuration; Ansible configures the servers.</desc>
+      <desc id="arch-d">Visitors load the static site from GitHub Pages. The site calls api.manthanprajapati.com, which Cloudflare routes through an outbound tunnel into a k3s cluster on one free Oracle Cloud ARM VM. The pulse API runs as three pods. Alloy collects their metrics and logs and ships them to Grafana Cloud, which hosts Prometheus-compatible metrics, Loki logs and the public dashboard. GitHub Actions builds images to GHCR and commits the new tag; Argo CD is set up to sync the cluster from git. Terraform creates the servers and Cloudflare configuration; Ansible configures the servers.</desc>
       <defs>
         <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#46596f"/></marker>
       </defs>
@@ -64,7 +64,7 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
   <ol>
     <li>I push to <code>main</code>. <a href={`${repo}/.github/workflows/ci.yml`}>CI</a> runs the tests, lints every layer (Python, Dockerfile, Helm, Terraform, Ansible), validates the Kubernetes manifests against their schema and scans for misconfigurations and leaked secrets.</li>
     <li>If the app changed, the <a href={`${repo}/.github/workflows/release.yml`}>release workflow</a> builds the image, scans it with Trivy (a fixable HIGH or CRITICAL vulnerability blocks the release), pushes a multi-architecture image with an SBOM, and <strong>commits the new image tag to git</strong>.</li>
-    <li>Argo CD sees the commit and rolls out the new version: one pod at a time, never below three ready.</li>
+    <li>Argo CD sees the commit and rolls out the new version: one pod at a time, never below three ready. (Argo CD is configured in the repo but has not synced yet: it starts when the always-on server does.)</li>
   </ol>
   <p>CI never holds credentials for the cluster. The deploy <em>is</em> a git commit, so every release is reviewable and rolling back is <code>git revert</code>.</p>
 
@@ -72,7 +72,7 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
   <ul>
     <li><strong>SLO:</strong> 99.5 % of requests succeed over 7 days, and p95 latency stays under 300 ms.</li>
     <li><strong>Alerts</strong> use <a href={`${repo}/lab/chart/pulse/templates/prometheusrule.yaml`}>multi-window burn rates</a> (the Google SRE workbook method), so a short blip doesn't page but a fast burn does. On the live cluster the rules are evaluated by Grafana Cloud; in the self-hosted version (local lab) Prometheus and Alertmanager run them. Each alert links to a <a href={`${repo}/docs/runbooks/pulse.md`}>runbook</a>.</li>
-    <li><strong>Metrics and logs</strong> are collected in the cluster by Grafana Alloy (pulse metrics, per-pod CPU and memory from the kubelet, kube-state-metrics, JSON logs) and shipped to Grafana Cloud, hosted in Canada. They're shown together in the <a href="https://noblelilac2134.grafana.net/public-dashboards/0b27e4ccae62484c8f089557afcfe04e">public dashboard</a>.</li>
+    <li><strong>Metrics and logs</strong> are collected in the cluster by Grafana Alloy (pulse metrics, per-pod CPU and memory from the kubelet, kube-state-metrics, JSON logs) and shipped to Grafana Cloud, hosted in Canada. They're shown together on one dashboard (screenshot below).</li>
     <li><strong>Outside-in check:</strong> a scheduled <a href={`${repo}/.github/workflows/synthetic.yml`}>GitHub Actions probe</a> hits the site, the API and the dashboard every 15 minutes. Metrics from inside the cluster can't show that the tunnel or DNS is broken, but the probe can.</li>
   </ul>
 
@@ -109,8 +109,14 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
   <p>Oracle Cloud's Always Free ARM server, Grafana Cloud's free tier, GitHub Pages and Actions, GHCR and Cloudflare's free plan. The domain is the only expense.</p>
   <p>Guard rails in case something ever stops being free: budget alerts at $1 and $5 (and a forecast alert at $10), plus a <a href={`${repo}/.github/workflows/cost-guard.yml`}>cost guard</a>, a scheduled GitHub Actions job that reads the month's cost from Oracle's Usage API and <strong>stops every server at $5</strong>. It signs in as a dedicated Oracle user that can only read cost and power servers on or off.</p>
 
-  <h2>Status: waiting for free capacity</h2>
-  <p><strong>The live cluster isn't running yet.</strong> It targets Oracle's free 2-core / 12 GB ARM server, and when I built this, Oracle had no free ARM capacity left in my region ("Out of host capacity", at every size). Until it does, the home page shows a clearly labelled recording made on the local copy of the lab.</p>
+  <h2 id="dashboard">The dashboard</h2>
+  <figure>
+    <img src="/demo/grafana-local-lab.jpg" width="1800" height="1125" loading="lazy" style="width:100%;height:auto;border-radius:12px;border:1px solid var(--line)" alt="Grafana dashboard for the pulse API: availability, error budget, p95 latency, pods ready, pods killed, restarts, request rates, latency percentiles, pod lifecycle, CPU per pod and live logs over six hours." />
+    <figcaption class="muted">Real screenshot from the lab's Grafana, 6 December 2026 (six hours). The red availability and error-budget tiles are the planned game day below, when half the requests failed on purpose; the pod-lifecycle bars show deleted pods being replaced.</figcaption>
+  </figure>
+
+  <h2>Status: interactive demo now, always-on when capacity frees up</h2>
+  <p><strong>The always-on cluster isn't running yet.</strong> It targets Oracle's free 2-core / 12 GB ARM server, and Oracle has had no free ARM capacity in my region. Until then, the home page runs an <strong>interactive demo that replays a real run recorded from the lab</strong>: pod states, recovery times (3.3–3.7 s), API answers and SLO numbers are real recorded responses, not generated. It's labelled as a demo wherever it appears, and it switches to live automatically when the lab is online.</p>
   <ul>
     <li><strong>Automatic retry:</strong> a <a href={`${repo}/.github/workflows/provision.yml`}>GitHub Actions job</a> asks Oracle for the server every 30 minutes, as a restricted identity that can only manage the lab's network and servers.</li>
     <li><strong>Self-configuring server:</strong> once created, the server configures itself on first boot (cloud-init runs <code>ansible-pull</code> against this repo): hardening, k3s, secrets, then Argo CD takes over. No one needs to SSH in.</li>

@@ -1,5 +1,8 @@
-// One client for the live lab, shared by the cluster map, the terminal and the stats.
-// Everything it reports comes from the real API; nothing is simulated.
+// One client for the lab, shared by the cluster map and the terminal.
+// Live mode talks to the real API. When the API isn't reachable, demo mode replays
+// responses recorded from the real lab (src/data/demo-recording.json): every pod
+// state, timing and number shown is a real recorded response; nothing is generated.
+import recording from "../data/demo-recording.json";
 
 export type Pod = {
   name: string; phase: string; ready: boolean; terminating: boolean;
@@ -10,7 +13,7 @@ export type Slo = {
   requests_per_min: number | null; pod_restarts_24h: number | null; chaos_kills_7d: number | null;
 };
 export type Status = { version: string; commit: string; served_by: { pod: string; node: string }; uptime_seconds: number };
-export type LabState = "connecting" | "up" | "recovering" | "down";
+export type LabState = "connecting" | "up" | "recovering" | "down" | "demo";
 
 type Events = {
   pods: { pods: Pod[]; servedBy: string };
@@ -39,12 +42,17 @@ export class Lab {
 
   constructor(api?: string) {
     this.api = new URLSearchParams(location.search).get("api") ?? api ?? DEFAULT_API;
-    // Never spin forever: no answer within 5 s means the lab is resting.
-    setTimeout(() => { if (this.state === "connecting") this.setState("down"); }, 5000);
+    // Never spin forever: no answer within 5 s means demo mode.
+    if (new URLSearchParams(location.search).has("demo")) queueMicrotask(() => this.enterDemo());
+    else setTimeout(() => { if (this.state === "connecting") this.enterDemo(); }, 5000);
     document.addEventListener("visibilitychange", () => (document.hidden ? this.stop() : this.start()));
   }
 
-  on<K extends keyof Events>(ev: K, fn: Handler<K>) { ((this.handlers[ev] ??= []) as Handler<K>[]).push(fn); }
+  on<K extends keyof Events>(ev: K, fn: Handler<K>) {
+    const list = (this.handlers[ev] ??= []) as Handler<K>[];
+    list.push(fn);
+    return () => { const i = list.indexOf(fn); if (i >= 0) list.splice(i, 1); };
+  }
   private emit<K extends keyof Events>(ev: K, v: Events[K]) {
     // A failing widget must never break polling for the others.
     (this.handlers[ev] as Handler<K>[] | undefined)?.forEach((f) => { try { f(v); } catch (e) { console.error(`lab "${ev}" handler failed`, e); } });
@@ -54,6 +62,11 @@ export class Lab {
   get recovering() { return this.recovery !== null; }
 
   async call(path: string, init?: RequestInit) {
+    if (this.demo) {
+      const body = this.demoCall(path);
+      this.emit("request", { path, servedBy: this.servedBy, ok: true });
+      return body;
+    }
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 4500);
     try {
@@ -69,6 +82,7 @@ export class Lab {
   private setState(s: LabState) { if (s !== this.state) { this.state = s; this.emit("state", s); } }
 
   async pollPods() {
+    if (this.demo) { this.demoPoll(); return; }
     try {
       const d = await this.call("/api/pods");
       this.pods = (d.pods as Pod[]).sort((a, b) => a.name.localeCompare(b.name));
@@ -87,7 +101,7 @@ export class Lab {
       }
     } catch {
       // Before the first success, one failure is enough; once live, allow one blip.
-      if (++this.failures >= (this.state === "connecting" ? 1 : 2)) this.setState("down");
+      if (++this.failures >= (this.state === "connecting" ? 1 : 2)) this.enterDemo();
     }
   }
 
@@ -98,6 +112,7 @@ export class Lab {
 
   /** Delete one pod. Resolves with the victim's name or throws with a human message. */
   async kill(name?: string): Promise<string> {
+    if (this.demo) return this.demoKill();
     try {
       const q = name ? `?name=${encodeURIComponent(name)}` : "";
       const r = await this.call(`/api/chaos/kill-pod${q}`, { method: "POST" });
@@ -114,9 +129,98 @@ export class Lab {
     }
   }
 
+  // ---------------- demo mode: replay of a real recorded run ----------------
+  demo = false;
+  readonly recordedAt: string = (recording as any).recordedAt;
+  private run = 0;
+  private demoPods: Pod[] = [];
+  private demoSince = 0;
+  private demoServed: string[] = [];
+  private demoTick = 0;
+  private lastDemoKill = -Infinity;
+
+  private enterDemo() {
+    if (this.demo) return;
+    this.demo = true;
+    this.stop();
+    this.slo = (recording as any).slo;
+    this.status = (recording as any).status;
+    this.setDemoPods((recording as any).runs[0].before.pods);
+    this.demoServed = (recording as any).runs.flatMap((r: any) => r.samples.map((x: any) => x.served_by));
+    this.setState("demo");
+    this.emit("status", this.status!);
+    this.emit("slo", this.slo!);
+    this.start();
+  }
+
+  private setDemoPods(pods: Pod[]) {
+    this.demoPods = pods.map((p) => ({ ...p }));
+    this.demoSince = performance.now();
+  }
+
+  private demoNow(): Pod[] {
+    const extra = Math.floor((performance.now() - this.demoSince) / 1000);
+    return this.demoPods.map((p) => ({ ...p, age_seconds: p.age_seconds + extra })).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  private demoPoll() {
+    this.pods = this.demoNow();
+    const ready = this.pods.filter((p) => p.ready && !p.terminating).map((p) => p.name);
+    // Which pod answered: recorded answers in order, kept to pods that exist now.
+    let served = this.demoServed[this.demoTick++ % this.demoServed.length];
+    if (!ready.includes(served)) served = ready[this.demoTick % Math.max(1, ready.length)];
+    this.servedBy = served;
+    this.emit("request", { path: "/api/pods", servedBy: served, ok: true });
+    this.emit("pods", { pods: this.pods, servedBy: served });
+  }
+
+  private demoKill(): string {
+    const runs = (recording as any).runs;
+    if (this.recovery) throw new Error("A pod is still recovering. Wait until all pods are Ready.");
+    if (performance.now() - this.lastDemoKill < 15000) throw new Error("One deletion every 15 seconds, the same limit as the live lab. Try again in a moment.");
+    if (this.run >= runs.length) { this.run = 0; this.setDemoPods(runs[0].before.pods); }
+    const r = runs[this.run++];
+    const victim: string = r.killResponse.killed;
+    this.lastDemoKill = performance.now();
+    this.recovery = { victim, start: performance.now(), sawUnhealthy: true };
+    this.emit("killed", { victim, by: r.killResponse.served_by });
+    for (const sample of r.samples) {
+      setTimeout(() => {
+        this.setDemoPods(sample.pods);
+        this.demoPoll();
+        if (r.recoveredMs !== null && sample.t >= r.recoveredMs && this.recovery?.victim === victim) {
+          const newest = this.pods.reduce((a, b) => (a.age_seconds < b.age_seconds ? a : b));
+          this.recovery = null;
+          this.emit("recovered", { seconds: r.recoveredMs / 1000, newPod: newest.name });
+        }
+      }, sample.t);
+    }
+    return victim;
+  }
+
+  private demoCall(path: string) {
+    const p = path.split("?")[0];
+    if (p === "/api/status") return { ...this.status, uptime_seconds: (this.status?.uptime_seconds ?? 0) + Math.floor((performance.now() - this.demoSince) / 1000) };
+    if (p === "/api/slo") return this.slo;
+    if (p === "/api/pods") return { served_by: this.servedBy, pods: this.demoNow() };
+    throw Object.assign(new Error("Not found"), { status: 404 });
+  }
+
   start() {
     this.stop();
-    this.pollPods(); this.pollStatus();
+    if (this.demo) {
+      this.demoPoll();
+      this.timers = [window.setInterval(() => this.demoPoll(), 2000)];
+      return;
+    }
+    // One quick health check first, so an offline lab costs one failed request, not three.
+    if (this.state === "connecting") {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 4000);
+      fetch(this.api + "/healthz", { signal: ctrl.signal })
+        .then((r) => { clearTimeout(t); if (!r.ok) throw new Error(String(r.status)); this.pollPods(); this.pollStatus(); })
+        .catch(() => this.enterDemo());
+    } else { this.pollPods(); this.pollStatus(); }
     this.timers = [window.setInterval(() => this.pollPods(), 2000), window.setInterval(() => this.pollStatus(), 15000)];
   }
   stop() { this.timers.forEach(clearInterval); this.timers = []; }

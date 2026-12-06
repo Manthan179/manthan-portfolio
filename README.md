@@ -2,7 +2,7 @@
 
 Portfolio of **Manthan Prajapati**, DevOps / SRE engineer in Montreal, together with the live Kubernetes lab it runs on.
 
-**Site:** https://manthanprajapati.com · **Live dashboard:** https://noblelilac2134.grafana.net/public-dashboards/0b27e4ccae62484c8f089557afcfe04e · **Contact:** manthan7393@gmail.com · [LinkedIn](https://www.linkedin.com/in/manthanprajapati17)
+**Site:** https://manthanprajapati.com · **Contact:** manthan7393@gmail.com · [LinkedIn](https://www.linkedin.com/in/manthanprajapati17)
 
 > Recruiters: the site has the 30-second version. This README is for engineers who want to see how it's built.
 
@@ -10,7 +10,7 @@ Portfolio of **Manthan Prajapati**, DevOps / SRE engineer in Montreal, together 
 
 ## What this repository is
 
-The portfolio's **Live** panel calls a small API (`pulse`) built to run on a **k3s** cluster on Oracle Cloud's Always Free ARM server. **Status:** Oracle has no free ARM capacity in my region yet, so a [GitHub Actions job](.github/workflows/provision.yml) asks every 30 minutes and the server configures itself when created ([ADR 0006](docs/adr/0006-ci-provisioning-and-self-configuring-node.md)). Until then the site shows a labelled recording from the local lab. I tried the free 1 GB micro VMs first; Kubernetes didn't fit ([ADR 0005](docs/adr/0005-free-micro-vms-and-grafana-cloud.md)). Visitors can delete one of its pods and watch Kubernetes replace it, timed live. Everything that makes that work is in this repository:
+The portfolio's lab panel calls a small API (`pulse`) built to run on a **k3s** cluster on Oracle Cloud's Always Free ARM server. **Status:** Oracle has no free ARM capacity in my region yet, so a [GitHub Actions job](.github/workflows/provision.yml) asks every 30 minutes and the server configures itself when created ([ADR 0006](docs/adr/0006-ci-provisioning-and-self-configuring-node.md)). Until then the site's panel is an interactive demo that replays a real run recorded from the lab ([`site/src/data/demo-recording.json`](site/src/data/demo-recording.json)), labelled as a demo. I tried the free 1 GB micro VMs first; Kubernetes didn't fit ([ADR 0005](docs/adr/0005-free-micro-vms-and-grafana-cloud.md)). Visitors can delete one of its pods and watch Kubernetes replace it, timed live. Everything that makes that work is in this repository:
 
 | Layer | Tooling | Path |
 |---|---|---|
@@ -18,7 +18,7 @@ The portfolio's **Live** panel calls a small API (`pulse`) built to run on a **k
 | Server configuration | **Ansible**: hardening, k3s, secrets, hand-over to Argo CD | [`lab/ansible`](lab/ansible) |
 | Application | **Python / FastAPI** with Prometheus metrics, JSON logs and tests | [`lab/app`](lab/app) |
 | Packaging | **Helm** chart: RBAC, PodDisruptionBudget, NetworkPolicy, probes, ServiceMonitor, SLO rules | [`lab/chart/pulse`](lab/chart/pulse) |
-| Delivery | **GitHub Actions**: CI, image build, Trivy scan, SBOM, scheduled provisioning, cost guard; **Argo CD**: GitOps, app of apps | [`.github/workflows`](.github/workflows), [`lab/gitops`](lab/gitops) |
+| Delivery | **GitHub Actions**: CI, image build, Trivy scan, SBOM, scheduled provisioning, cost guard; **Argo CD** (configured, not synced yet: it starts with the always-on server): GitOps, app of apps | [`.github/workflows`](.github/workflows), [`lab/gitops`](lab/gitops) |
 | Observability | **Grafana Alloy → Grafana Cloud** (Prometheus metrics, Loki logs, public dashboard); SLO and burn-rate rules. Self-hosted Prometheus/Loki/Grafana for the local lab | [`lab/monitoring`](lab/monitoring) |
 | Site | **Astro**, static on GitHub Pages | [`site`](site) |
 

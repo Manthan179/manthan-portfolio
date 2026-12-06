@@ -9,12 +9,13 @@
     <p class="cmap-ver mono" id="cmap-ver"></p>
   </div>
 
+  <div class="demo-badge" id="cmap-demo-badge" hidden><span class="demo-dot" aria-hidden="true"></span>Demo · replay of a real recorded run</div>
   <div class="cmap-stage" id="cmap-stage">
     <svg class="wires" id="cmap-wires" aria-hidden="true"><g id="cmap-lines"></g><g id="cmap-packets"></g></svg>
     <div class="tier"><div class="node" data-n="you"><span class="ico" aria-hidden="true">◎</span><b>Your browser</b><small>polling every 2 s</small></div></div>
     <div class="tier"><div class="node" data-n="edge"><span class="ico" aria-hidden="true">☁</span><b>Cloudflare edge</b><small>TLS · rate limit</small></div></div>
     <div class="cluster">
-      <span class="cluster-label mono">k3s · free ARM node · Oracle Cloud Montréal</span>
+      <span class="cluster-label mono" id="cmap-cluster-label">k3s · free ARM node · Oracle Cloud Montréal</span>
       <div class="tier two">
         <div class="node" data-n="tunnel"><b>cloudflared</b><small>outbound tunnel</small></div>
         <div class="node" data-n="svc"><b>Service pulse</b><small>load-balances</small></div>
@@ -34,23 +35,11 @@
       <span>Delete a pod</span>
     </button>
   </div>
-  <p class="legend mono"><span class="k you"></span>your requests <span class="k all"></span>everyone else's (real rate from Grafana Cloud)</p>
-  <div class="resting" id="cmap-offline" hidden>
-    <div class="rec-wrap">
-    <span class="rec-badge" aria-hidden="true"><span class="rec-dot"></span>Recording · not live</span>
-    <video id="cmap-video" muted loop playsinline preload="none" poster="/demo/pod-delete-poster.jpg" width="556" height="652"
-      aria-label="Recording of the demo: a pod is deleted and Kubernetes replaces it in a few seconds.">
-      <source src="/demo/pod-delete.webm" type="video/webm" />
-      <source src="/demo/pod-delete.mp4" type="video/mp4" />
-    </video>
-    </div>
-    <div class="resting-text">
-      <p class="resting-title">The live lab is offline right now</p>
-      <p>It runs on Oracle Cloud's free ARM server, and Oracle has no free capacity in Montréal at the moment. A <a href="https://github.com/Manthan179/manthan-portfolio/actions/workflows/provision.yml">GitHub Actions job</a> asks every 30 minutes, and the server sets itself up when it gets one. Above is a recording of what you'd see: a pod gets deleted and Kubernetes replaces it in seconds. The buttons in the recording aren't clickable.</p>
-      <p class="muted" id="cmap-video-note">Recorded on a local test copy of the lab, December 2026.</p>
-      <p>Everything else on this page works. You can also read <a href="/work/this-site/">how the lab is built</a>.</p>
-    </div>
-  </div>
+  <p class="legend mono"><span class="k you"></span><span class="t-you">your requests</span> <span class="k all"></span>other traffic (rate from the metrics)</p>
+  <p class="demo-note" id="cmap-demo" hidden>
+    <b>Interactive demo.</b> This replays a real run recorded from my Kubernetes lab: every pod state, timing and number is a real response from the cluster.
+    The always-on version connects here automatically when it's online. <a href="/work/this-site/">How it works</a>
+  </p>
 </div>
 
 <style is:global>
@@ -114,17 +103,13 @@
   .legend .k { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-left: 6px; }
   .legend .k.you { background: var(--accent); box-shadow: 0 0 6px var(--accent); margin-left: 0; }
   .legend .k.all { background: #7c8da3; opacity: 0.6; }
-  .resting { margin-top: 4px; }
-  .rec-wrap { position: relative; }
-  .resting video { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #05070a; display: block; filter: saturate(0.6) brightness(0.85); pointer-events: none; }
-  .resting video[controls] { pointer-events: auto; }
-  /* Covers the recorded "Live" status line so the clip can't be mistaken for the real thing. */
-  .rec-badge { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px 12px 0 0; background: #1d1a12; border-bottom: 1px solid rgb(251 191 36 / 30%); color: #fde68a; font: 600 0.8rem var(--mono); text-transform: uppercase; letter-spacing: 0.05em; }
-  .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
-  .resting-text { margin-top: 14px; font-size: 0.92rem; color: var(--ink-2); }
-  .resting-text p { margin: 0 0 8px; }
-  .resting-title { font-weight: 600; color: var(--ink); font-size: 1rem; }
-  .cmap[data-state="down"] .cmap-stage, .cmap[data-state="down"] .cmap-foot, .cmap[data-state="down"] .legend { display: none; }
+  .demo-badge { display: inline-flex; align-items: center; gap: 8px; margin: -4px 0 12px; padding: 5px 10px; border-radius: 999px; background: rgb(96 165 250 / 10%); border: 1px solid rgb(96 165 250 / 35%); color: #bfdbfe; font: 600 0.72rem var(--mono); text-transform: uppercase; letter-spacing: 0.05em; }
+  .demo-dot { width: 7px; height: 7px; border-radius: 50%; background: #60a5fa; }
+  .demo-note { margin: 14px 0 0; font-size: 0.85rem; color: var(--ink-3); }
+  .demo-note b { color: var(--ink-2); }
+  .cmap[data-state="demo"] .led { background: #60a5fa; box-shadow: 0 0 0 0 rgb(96 165 250 / 50%); animation: ledb 2.4s ease-out infinite; }
+  @keyframes ledb { 0% { box-shadow: 0 0 0 0 rgb(96 165 250 / 45%); } 70%, 100% { box-shadow: 0 0 0 8px rgb(96 165 250 / 0%); } }
+  .cmap[data-state="down"] .cmap-stage, .cmap[data-state="down"] .cmap-foot { display: none; }
   .packet { pointer-events: none; }
   @media (max-width: 520px) {
     .node { min-width: 0; padding: 7px 10px; }
@@ -231,7 +216,7 @@
       b.classList.remove("ready", "starting", "terminating");
       b.classList.add(s);
       b.classList.toggle("serving", p.name === servedBy);
-      b.disabled = s !== "ready" || busy || !lab.healthy;
+      b.disabled = s !== "ready" || busy || !lab.healthy || lab.demo; // demo: the recording decides which pod goes
       b.setAttribute("aria-label", `Pod ${shortPod(p.name)}, ${label}, age ${fmtAge(p.age_seconds)}.${b.disabled ? "" : " Delete this pod."}`);
       li.querySelector(".pod-name")!.textContent = shortPod(p.name);
       li.querySelector(".pod-state")!.innerHTML = icon[s] + label;
@@ -262,7 +247,7 @@
       const victim = await lab.kill(name);
       t0 = performance.now();
       const tick = () => {
-        setTimer("running", `Pod ${shortPod(victim)} deleted · Kubernetes is replacing it`, `<span class="big">${((performance.now() - t0) / 1000).toFixed(1)} s</span>`);
+        setTimer("running", `Pod ${shortPod(victim)} deleted · Kubernetes is replacing it${lab.demo ? " (recorded run)" : ""}`, `<span class="big">${((performance.now() - t0) / 1000).toFixed(1)} s</span>`);
         raf = requestAnimationFrame(tick);
       };
       tick();
@@ -278,7 +263,7 @@
 
   lab.on("recovered", ({ seconds, newPod }) => {
     cancelAnimationFrame(raf);
-    setTimer("done", "Self-healed ✓", `<span class="big">${seconds.toFixed(1)} s</span><span class="t-text">New pod ${shortPod(newPod)} is serving. No human involved.</span>`);
+    setTimer("done", "Self-healed ✓", `<span class="big">${seconds.toFixed(1)} s</span><span class="t-text">New pod ${shortPod(newPod)} is serving. No human involved.${lab.demo ? " This is the real recovery time from the recorded run." : ""}</span>`);
     reset();
   });
   lab.on("pods", ({ pods, servedBy }) => renderPods(pods, servedBy));
@@ -286,16 +271,23 @@
   lab.on("status", (s) => { $("cmap-ver").textContent = `v${s.version} · ${s.commit}`; });
   lab.on("state", (s) => {
     root.dataset.state = s;
-    $("cmap-offline").hidden = s !== "down";
-    const v = $<HTMLVideoElement>("cmap-video");
-    if (s === "down") { if (reduced) v.controls = true; else v.play().catch(() => (v.controls = true)); } else v.pause();
+    const demo = s === "demo";
+    $("cmap-demo").hidden = !demo;
+    $("cmap-demo-badge").hidden = !demo;
+    if (demo) {
+      $("cmap-cluster-label").textContent = "k3s · recorded run from my lab (kind)";
+      podsEl.setAttribute("aria-label", "The API's pods, from the recorded run. Use Delete a pod to replay a deletion.");
+    }
+    root.querySelector(".legend .t-you")!.textContent = demo ? "recorded requests" : "your requests";
     const n = lab.pods.filter((p) => p.ready && !p.terminating).length;
-    $("cmap-status").textContent = s === "up" ? `Live · ${n} of ${n} pods ready` : s === "recovering" ? `Self-healing · ${n} of 3 ready` : s === "down" ? "Lab offline · showing a recording" : "Connecting…";
+    $("cmap-status").textContent = s === "up" ? `Live · ${n} of ${n} pods ready` : s === "recovering" ? `Self-healing · ${n} of 3 ready` : s === "down" ? "Lab offline" : s === "demo" ? "Demo · 3 of 3 pods ready" : "Connecting…";
   });
   lab.on("pods", () => {
+    const n = lab.pods.filter((p) => p.ready && !p.terminating).length;
     if (lab.state === "up" || lab.state === "recovering") {
-      const n = lab.pods.filter((p) => p.ready && !p.terminating).length;
       $("cmap-status").textContent = lab.state === "up" ? `Live · ${n} of ${n} pods ready` : `Self-healing · ${n} of 3 ready`;
+    } else if (lab.state === "demo") {
+      $("cmap-status").textContent = lab.healthy ? `Demo · ${n} of ${n} pods ready` : `Demo · self-healing · ${n} of 3 ready`;
     }
   });
 
@@ -303,7 +295,7 @@
   let ambientPerSec = 0;
   lab.on("slo", (m) => { ambientPerSec = Math.min(4, Math.max(0, ((m.requests_per_min ?? 0) - 35) / 60)); });
   setInterval(() => {
-    if (lab.state !== "up" || !ambientPerSec) return;
+    if ((lab.state !== "up" && lab.state !== "demo") || !ambientPerSec) return;
     if (Math.random() < ambientPerSec / 4) {
       const ready = lab.pods.filter((p) => p.ready && !p.terminating);
       if (ready.length) packet(ready[Math.floor(Math.random() * ready.length)].name, false);

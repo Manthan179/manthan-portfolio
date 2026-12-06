@@ -1,0 +1,1467 @@
+{
+ "recordedAt": "2026-12-06T21:43:33Z",
+ "environment": "kind (Kubernetes v1.37) on a laptop; image ghcr.io/manthan179/pulse:2026.12.06-b86d277",
+ "status": {
+  "version": "2026.12.06-b86d277",
+  "commit": "b86d277",
+  "served_by": {
+   "pod": "pulse-78dfb978bd-9j9nf",
+   "node": "portfolio-lab-control-plane"
+  },
+  "started_at": "2026-12-06T21:39:49.526902+00:00",
+  "uptime_seconds": 224
+ },
+ "slo": {
+  "target_availability": 0.995,
+  "availability_7d": 0.71898,
+  "p95_latency_ms_1h": 20.6549,
+  "requests_per_min": 69.48738,
+  "pod_restarts_24h": 5.09396,
+  "chaos_kills_7d": 9.08478
+ },
+ "runs": [
+  {
+   "before": {
+    "served_by": "pulse-78dfb978bd-9j9nf",
+    "pods": [
+     {
+      "name": "pulse-78dfb978bd-9j9nf",
+      "phase": "Running",
+      "ready": true,
+      "terminating": false,
+      "restarts": 0,
+      "node": "portfolio-lab-control-plane",
+      "age_seconds": 228
+     },
+     {
+      "name": "pulse-78dfb978bd-cr9qt",
+      "phase": "Running",
+      "ready": true,
+      "terminating": false,
+      "restarts": 0,
+      "node": "portfolio-lab-control-plane",
+      "age_seconds": 223
+     },
+     {
+      "name": "pulse-78dfb978bd-r2vkx",
+      "phase": "Running",
+      "ready": true,
+      "terminating": false,
+      "restarts": 0,
+      "node": "portfolio-lab-control-plane",
+      "age_seconds": 220
+     }
+    ]
+   },
+   "killResponse": {
+    "status": 200,
+    "killed": "pulse-78dfb978bd-r2vkx",
+    "served_by": "pulse-78dfb978bd-9j9nf"
+   },
+   "recoveredMs": 3698,
+   "samples": [
+    {
+     "t": 41,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 228
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 223
+      },
+      {
+       "name": "pulse-78dfb978bd-r2vkx",
+       "phase": "Running",
+       "ready": true,
+       "terminating": true,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 220
+      }
+     ]
+    },
+    {
+     "t": 556,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 228
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 223
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Pending",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 0
+      },
+      {
+       "name": "pulse-78dfb978bd-r2vkx",
+       "phase": "Running",
+       "ready": true,
+       "terminating": true,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 220
+      }
+     ]
+    },
+    {
+     "t": 1087,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 229
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 224
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 1
+      },
+      {
+       "name": "pulse-78dfb978bd-r2vkx",
+       "phase": "Succeeded",
+       "ready": false,
+       "terminating": true,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 221
+      }
+     ]
+    },
+    {
+     "t": 1604,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 229
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 224
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 1
+      }
+     ]
+    },
+    {
+     "t": 2122,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 230
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 225
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 2
+      }
+     ]
+    },
+    {
+     "t": 2641,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 230
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 225
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 2
+      }
+     ]
+    },
+    {
+     "t": 3156,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 231
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 226
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 3
+      }
+     ]
+    },
+    {
+     "t": 3698,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 231
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 226
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 3
+      }
+     ]
+    },
+    {
+     "t": 4239,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 232
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 227
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 4
+      }
+     ]
+    },
+    {
+     "t": 4755,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 232
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 227
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 4
+      }
+     ]
+    },
+    {
+     "t": 5313,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 233
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 228
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 5
+      }
+     ]
+    },
+    {
+     "t": 5837,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 233
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 228
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 5
+      }
+     ]
+    },
+    {
+     "t": 6353,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 234
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 229
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "before": {
+    "served_by": "pulse-78dfb978bd-9j9nf",
+    "pods": [
+     {
+      "name": "pulse-78dfb978bd-9j9nf",
+      "phase": "Running",
+      "ready": true,
+      "terminating": false,
+      "restarts": 0,
+      "node": "portfolio-lab-control-plane",
+      "age_seconds": 251
+     },
+     {
+      "name": "pulse-78dfb978bd-cr9qt",
+      "phase": "Running",
+      "ready": true,
+      "terminating": false,
+      "restarts": 0,
+      "node": "portfolio-lab-control-plane",
+      "age_seconds": 246
+     },
+     {
+      "name": "pulse-78dfb978bd-l5gfz",
+      "phase": "Running",
+      "ready": true,
+      "terminating": false,
+      "restarts": 0,
+      "node": "portfolio-lab-control-plane",
+      "age_seconds": 23
+     }
+    ]
+   },
+   "killResponse": {
+    "status": 200,
+    "killed": "pulse-78dfb978bd-cr9qt",
+    "served_by": "pulse-78dfb978bd-9j9nf"
+   },
+   "recoveredMs": 3742,
+   "samples": [
+    {
+     "t": 27,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 251
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Running",
+       "ready": true,
+       "terminating": true,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 246
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 23
+      }
+     ]
+    },
+    {
+     "t": 579,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 252
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Succeeded",
+       "ready": false,
+       "terminating": true,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 247
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Pending",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 1
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 24
+      }
+     ]
+    },
+    {
+     "t": 1124,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 252
+      },
+      {
+       "name": "pulse-78dfb978bd-cr9qt",
+       "phase": "Succeeded",
+       "ready": false,
+       "terminating": true,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 247
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 1
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 24
+      }
+     ]
+    },
+    {
+     "t": 1643,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 253
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 2
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 25
+      }
+     ]
+    },
+    {
+     "t": 2177,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 253
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 2
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 25
+      }
+     ]
+    },
+    {
+     "t": 2705,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 254
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 3
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 26
+      }
+     ]
+    },
+    {
+     "t": 3220,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 254
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 3
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 26
+      }
+     ]
+    },
+    {
+     "t": 3742,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 255
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 4
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 27
+      }
+     ]
+    },
+    {
+     "t": 4259,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 255
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 4
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 27
+      }
+     ]
+    },
+    {
+     "t": 4785,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 256
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 5
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 28
+      }
+     ]
+    },
+    {
+     "t": 5324,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 256
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 5
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 28
+      }
+     ]
+    },
+    {
+     "t": 5842,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 257
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 6
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 29
+      }
+     ]
+    },
+    {
+     "t": 6368,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 257
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 6
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 29
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "before": {
+    "served_by": "pulse-78dfb978bd-9j9nf",
+    "pods": [
+     {
+      "name": "pulse-78dfb978bd-9j9nf",
+      "phase": "Running",
+      "ready": true,
+      "terminating": false,
+      "restarts": 0,
+      "node": "portfolio-lab-control-plane",
+      "age_seconds": 274
+     },
+     {
+      "name": "pulse-78dfb978bd-gfs9w",
+      "phase": "Running",
+      "ready": true,
+      "terminating": false,
+      "restarts": 0,
+      "node": "portfolio-lab-control-plane",
+      "age_seconds": 23
+     },
+     {
+      "name": "pulse-78dfb978bd-l5gfz",
+      "phase": "Running",
+      "ready": true,
+      "terminating": false,
+      "restarts": 0,
+      "node": "portfolio-lab-control-plane",
+      "age_seconds": 46
+     }
+    ]
+   },
+   "killResponse": {
+    "status": 200,
+    "killed": "pulse-78dfb978bd-gfs9w",
+    "served_by": "pulse-78dfb978bd-9j9nf"
+   },
+   "recoveredMs": 3338,
+   "samples": [
+    {
+     "t": 27,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 274
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Running",
+       "ready": true,
+       "terminating": true,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 23
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 46
+      }
+     ]
+    },
+    {
+     "t": 549,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 275
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Succeeded",
+       "ready": false,
+       "terminating": true,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 24
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 47
+      },
+      {
+       "name": "pulse-78dfb978bd-t87tw",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 1
+      }
+     ]
+    },
+    {
+     "t": 1092,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 276
+      },
+      {
+       "name": "pulse-78dfb978bd-gfs9w",
+       "phase": "Succeeded",
+       "ready": false,
+       "terminating": true,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 25
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 48
+      },
+      {
+       "name": "pulse-78dfb978bd-t87tw",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 2
+      }
+     ]
+    },
+    {
+     "t": 1763,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 276
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 48
+      },
+      {
+       "name": "pulse-78dfb978bd-t87tw",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 2
+      }
+     ]
+    },
+    {
+     "t": 2280,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 277
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 49
+      },
+      {
+       "name": "pulse-78dfb978bd-t87tw",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 3
+      }
+     ]
+    },
+    {
+     "t": 2807,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 277
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 49
+      },
+      {
+       "name": "pulse-78dfb978bd-t87tw",
+       "phase": "Running",
+       "ready": false,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 3
+      }
+     ]
+    },
+    {
+     "t": 3338,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 278
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 50
+      },
+      {
+       "name": "pulse-78dfb978bd-t87tw",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 4
+      }
+     ]
+    },
+    {
+     "t": 3857,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 278
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 50
+      },
+      {
+       "name": "pulse-78dfb978bd-t87tw",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 4
+      }
+     ]
+    },
+    {
+     "t": 4377,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 279
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 51
+      },
+      {
+       "name": "pulse-78dfb978bd-t87tw",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 5
+      }
+     ]
+    },
+    {
+     "t": 4898,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 279
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 51
+      },
+      {
+       "name": "pulse-78dfb978bd-t87tw",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 5
+      }
+     ]
+    },
+    {
+     "t": 5421,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 280
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 52
+      },
+      {
+       "name": "pulse-78dfb978bd-t87tw",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 6
+      }
+     ]
+    },
+    {
+     "t": 5932,
+     "served_by": "pulse-78dfb978bd-9j9nf",
+     "pods": [
+      {
+       "name": "pulse-78dfb978bd-9j9nf",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 280
+      },
+      {
+       "name": "pulse-78dfb978bd-l5gfz",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 52
+      },
+      {
+       "name": "pulse-78dfb978bd-t87tw",
+       "phase": "Running",
+       "ready": true,
+       "terminating": false,
+       "restarts": 0,
+       "node": "portfolio-lab-control-plane",
+       "age_seconds": 6
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "sloAfter": {
+  "target_availability": 0.995,
+  "availability_7d": 0.73446,
+  "p95_latency_ms_1h": 21.33599,
+  "requests_per_min": 109.71357,
+  "pod_restarts_24h": 5.09396,
+  "chaos_kills_7d": 12.24876
+ },
+ "note": "Recorded from the real lab (kind on a laptop) for the site's interactive demo. Every pod state, timing and API response here is a real response; nothing is generated. The 7-day availability includes the 2026-12-06 game day, when half the requests failed on purpose."
+}
