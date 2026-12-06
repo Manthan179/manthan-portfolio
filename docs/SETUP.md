@@ -3,7 +3,7 @@
 About an hour the first time. Everything except the account sign-ups is code.
 
 ## 0. Accounts (once, by hand)
-- **Oracle Cloud** free tier. Home region: Canada Southeast (Toronto), `ca-toronto-1`.
+- **Oracle Cloud** free tier. Home region: Canada Southeast (Montreal), `ca-montreal-1`.
 - **Cloudflare** free plan, with the domain added as a zone.
 - **GitHub** repository with Pages enabled (Settings → Pages → Source: GitHub Actions).
 

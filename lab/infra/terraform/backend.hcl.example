@@ -2,6 +2,6 @@
 bucket    = "tf-state-portfolio"
 namespace = "your-object-storage-namespace"
 key       = "lab/terraform.tfstate"
-region    = "ca-toronto-1"
+region    = "ca-montreal-1"
 auth      = "APIKey"
 config_file_profile = "DEFAULT"
