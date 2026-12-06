@@ -2,15 +2,23 @@
 import Case from "../../layouts/Case.astro";
 const frontmatter = {
   title: "This site: a Kubernetes lab you can break",
-  summary: "The portfolio's live panel is served by a small API on a k3s cluster built for Oracle Cloud's free tier: Terraform for the infrastructure, Ansible for the servers, GitHub Actions for delivery with Argo CD set up for GitOps, and Alloy shipping metrics and logs to Grafana Cloud, with a written SLO.",
+  summary: "The portfolio's live panel is built to be served by a small API on a k3s cluster built for Oracle Cloud's free tier: Terraform for the infrastructure, Ansible for the servers, GitHub Actions for delivery with Argo CD set up for GitOps, and Alloy shipping metrics and logs to Grafana Cloud, with a written SLO.",
   role: "Built it end to end as a personal project to practise, in public, the tools my day job doesn't use yet (Kubernetes, GitOps, Prometheus).",
   stack: "Terraform, Ansible, k3s (Kubernetes), Helm, Argo CD, GitHub Actions, GHCR, Trivy, Grafana Alloy, Grafana Cloud (Prometheus, Loki), kube-state-metrics, Cloudflare Tunnel, Python / FastAPI, Astro",
 };
 const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
 ---
 <Case frontmatter={frontmatter}>
+  <h2>Status: interactive demo now, always-on when capacity frees up</h2>
+  <p><strong>The always-on cluster isn't running yet.</strong> It targets Oracle's free 2-core / 12 GB ARM server, and Oracle has had no free ARM capacity in my region. Until then, the home page runs an <strong>interactive demo that replays a real run recorded from the lab</strong>: pod states, recovery times (3.3–3.7 s), API answers and SLO numbers are real recorded responses, not generated. It's labelled as a demo wherever it appears, and it switches to live automatically when the lab is online.</p>
+  <ul>
+    <li><strong>Automatic retry:</strong> a <a href={`${repo}/.github/workflows/provision.yml`}>GitHub Actions job</a> asks Oracle for the server every 30 minutes, as a restricted identity that can only manage the lab's network and servers.</li>
+    <li><strong>Self-configuring server:</strong> once created, the server configures itself on first boot (cloud-init runs <code>ansible-pull</code> against this repo): hardening, k3s, secrets, then Argo CD is set to take over. No one needs to SSH in.</li>
+    <li><strong>What I tried first:</strong> Oracle's two free AMD micro VMs (1 GB, an eighth of a CPU each). I got a two-node cluster up, but k3s's control plane alone used ~425 MB, the server swapped constantly and even Kubernetes DNS crash-looped. I removed them rather than ship a lab that falls over. The write-up is in <a href={`${repo}/docs/adr/0005-free-micro-vms-and-grafana-cloud.md`}>ADR 0005</a>.</li>
+  </ul>
+
   <h2>Why build it</h2>
-  <p>At work I run production on AWS and on hospital servers, but Kubernetes and Prometheus weren't part of those systems. Reading about them isn't the same as running them. So this site runs on a real cluster, the code is public, and anyone can break it and watch what happens.</p>
+  <p>At work I run production on AWS and on hospital servers, but Kubernetes and Prometheus weren't part of those systems. Reading about them isn't the same as running them. So I built this site to run on a real cluster, with public code that anyone can break and watch what happens.</p>
 
   <h2>Architecture</h2>
   <figure>
@@ -71,9 +79,9 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
   <h2>Observability and the SLO</h2>
   <ul>
     <li><strong>SLO:</strong> 99.5 % of requests succeed over 7 days, and p95 latency stays under 300 ms.</li>
-    <li><strong>Alerts</strong> use <a href={`${repo}/lab/chart/pulse/templates/prometheusrule.yaml`}>multi-window burn rates</a> (the Google SRE workbook method), so a short blip doesn't page but a fast burn does. On the live cluster the rules are evaluated by Grafana Cloud; in the self-hosted version (local lab) Prometheus and Alertmanager run them. Each alert links to a <a href={`${repo}/docs/runbooks/pulse.md`}>runbook</a>.</li>
+    <li><strong>Alerts</strong> use <a href={`${repo}/lab/chart/pulse/templates/prometheusrule.yaml`}>multi-window burn rates</a> (the Google SRE workbook method), so a short blip doesn't page but a fast burn does. On the cloud cluster they're configured to be evaluated by Grafana Cloud; in the local lab, Prometheus and Alertmanager ran them (see the game day below). Each alert links to a <a href={`${repo}/docs/runbooks/pulse.md`}>runbook</a>.</li>
     <li><strong>Metrics and logs</strong> are collected in the cluster by Grafana Alloy (pulse metrics, per-pod CPU and memory from the kubelet, kube-state-metrics, JSON logs) and shipped to Grafana Cloud, hosted in Canada. They're shown together on one dashboard (screenshot below).</li>
-    <li><strong>Outside-in check:</strong> a scheduled <a href={`${repo}/.github/workflows/synthetic.yml`}>GitHub Actions probe</a> hits the site, the API and the dashboard every 15 minutes. Metrics from inside the cluster can't show that the tunnel or DNS is broken, but the probe can.</li>
+    <li><strong>Outside-in check:</strong> a <a href={`${repo}/.github/workflows/synthetic.yml`}>GitHub Actions probe</a> is ready to check the site and the API every 15 minutes (its schedule switches on with the always-on server). Metrics from inside the cluster can't show that the tunnel or DNS is broken, but the probe can.</li>
   </ul>
 
   <h2>Game day: breaking it on purpose</h2>
@@ -87,8 +95,8 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
 
   <h2>Security decisions</h2>
   <ul>
-    <li><strong>No open web ports.</strong> Traffic arrives through an outbound Cloudflare Tunnel. The firewall allows SSH from one address only, with keys only and fail2ban.</li>
-    <li><strong>The "Delete a pod" button is fenced in, in layers:</strong>
+    <li><strong>No open web ports, by design.</strong> Traffic is designed to arrive through an outbound Cloudflare Tunnel. The server's firewall is configured to allow SSH from one address only, with keys only and fail2ban.</li>
+    <li><strong>The "Delete a pod" button is fenced in, in layers</strong> (built into the API, the Helm chart and the Cloudflare config; the API-side layers were tested on the local lab):
       <ul>
         <li><strong>Edge:</strong> Cloudflare blocks a visitor who presses it more than twice in 10 seconds.</li>
         <li><strong>Per visitor:</strong> the API allows one delete per visitor every 30 seconds.</li>
@@ -99,10 +107,10 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
       </ul>
     </li>
     <li><strong>The terminal is not a shell.</strong> It recognises a short allow-list of commands and turns each into one fixed API call; everything else gets a polite refusal.</li>
-    <li><strong>Containers</strong> run as non-root with a read-only filesystem and no Linux capabilities. Kubernetes secrets are encrypted at rest and API calls go to an audit log.</li>
-    <li><strong>The dashboard</strong> is a read-only public share on Grafana Cloud: visitors see the panels and nothing else. Only the demo app's logs are collected, so nothing that could hold visitor IPs is on it.</li>
+    <li><strong>Containers</strong> run as non-root with a read-only filesystem and no Linux capabilities. The k3s server is configured to encrypt Kubernetes secrets at rest and to write an audit log of API calls.</li>
+    <li><strong>The dashboard</strong> is designed as a read-only public share on Grafana Cloud: visitors would see the panels and nothing else. The collector is configured to gather only the demo app's logs, so nothing that could hold visitor IPs would be on it.</li>
     <li><strong>Least-privilege tokens:</strong> the collector's Grafana Cloud token can only write metrics and logs; the API's can only read metrics; neither can read or change anything else.</li>
-    <li><strong>Secrets never touch git:</strong> they're created by Ansible from an encrypted vault file. CI runs gitleaks on every push, and every GitHub Action is pinned to a commit SHA.</li>
+    <li><strong>Secrets never touch git:</strong> Ansible is configured to create them from an encrypted vault file. CI runs gitleaks on every push, and every GitHub Action is pinned to a commit SHA.</li>
   </ul>
 
   <h2>Cost: $0 a month</h2>
@@ -115,13 +123,6 @@ const repo = "https://github.com/Manthan179/manthan-portfolio/blob/main";
     <figcaption class="muted">Real screenshot from the lab's Grafana, 6 December 2026 (six hours). The red availability and error-budget tiles are the planned game day below, when half the requests failed on purpose; the pod-lifecycle bars show deleted pods being replaced.</figcaption>
   </figure>
 
-  <h2>Status: interactive demo now, always-on when capacity frees up</h2>
-  <p><strong>The always-on cluster isn't running yet.</strong> It targets Oracle's free 2-core / 12 GB ARM server, and Oracle has had no free ARM capacity in my region. Until then, the home page runs an <strong>interactive demo that replays a real run recorded from the lab</strong>: pod states, recovery times (3.3–3.7 s), API answers and SLO numbers are real recorded responses, not generated. It's labelled as a demo wherever it appears, and it switches to live automatically when the lab is online.</p>
-  <ul>
-    <li><strong>Automatic retry:</strong> a <a href={`${repo}/.github/workflows/provision.yml`}>GitHub Actions job</a> asks Oracle for the server every 30 minutes, as a restricted identity that can only manage the lab's network and servers.</li>
-    <li><strong>Self-configuring server:</strong> once created, the server configures itself on first boot (cloud-init runs <code>ansible-pull</code> against this repo): hardening, k3s, secrets, then Argo CD takes over. No one needs to SSH in.</li>
-    <li><strong>What I tried first:</strong> Oracle's two free AMD micro VMs (1 GB, an eighth of a CPU each). I got a two-node cluster up, but k3s's control plane alone used ~425 MB, the server swapped constantly and even Kubernetes DNS crash-looped. I removed them rather than ship a lab that falls over. The write-up is in <a href={`${repo}/docs/adr/0005-free-micro-vms-and-grafana-cloud.md`}>ADR 0005</a>.</li>
-  </ul>
 
   <h2>Run it yourself</h2>
   <p><code>scripts/local-lab.sh</code> in the repository builds the same stack on a laptop with kind, using the same chart and monitoring values.</p>

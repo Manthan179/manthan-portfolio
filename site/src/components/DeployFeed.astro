@@ -4,13 +4,13 @@ const repo = "Manthan179/manthan-portfolio";
 ---
 <div class="feed card" id="feed" data-repo={repo}>
   <div class="feed-head">
-    <h3>Pipeline, live from GitHub</h3>
+    <h3>Deploys, live from GitHub</h3>
     <a class="mono" href={`https://github.com/${repo}/actions`}>all runs →</a>
   </div>
   <ol class="runs" id="runs" aria-live="polite">
     <li class="run sk"></li><li class="run sk"></li><li class="run sk"></li><li class="run sk"></li>
   </ol>
-  <p class="feed-note muted" id="feed-note">Every push runs tests, linters and security scans. A merge that changes the API builds and scans an image and commits its tag, which the cluster pulls (GitOps). Another job asks Oracle for the lab server every 30 minutes.</p>
+  <p class="feed-note muted" id="feed-note">Every push runs tests, linters and security scans. A merge that changes the API builds and scans an image and commits its tag for Argo CD to pull (set up; it starts with the always-on server). Another job asks Oracle for the lab server every 30 minutes.</p>
 </div>
 
 <style is:global>
@@ -48,11 +48,13 @@ const repo = "Manthan179/manthan-portfolio";
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   async function load() {
     try {
-      const r = await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=6&exclude_pull_requests=true`, { headers: { Accept: "application/vnd.github+json" } });
+      const r = await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=40&exclude_pull_requests=true`, { headers: { Accept: "application/vnd.github+json" } });
       if (!r.ok) throw new Error(String(r.status));
       const { workflow_runs } = await r.json();
-      if (!workflow_runs?.length) throw new Error("empty");
-      list.innerHTML = workflow_runs.slice(0, 5).map((w: any) => {
+      // Show releases and site deploys; the per-push CI runs are on GitHub.
+      const shown = (workflow_runs ?? []).filter((w: any) => w.name === "site" || w.name === "release");
+      if (!shown.length) throw new Error("empty");
+      list.innerHTML = shown.slice(0, 5).map((w: any) => {
         const st = w.status !== "completed" ? "running" : w.conclusion === "success" ? "success" : w.conclusion === "skipped" ? "success" : "failure";
         const msg = (w.head_commit?.message ?? w.display_title ?? "").split("\n")[0];
         return `<li class="run">${ico[st as keyof typeof ico]}<a class="msg" href="${esc(w.html_url)}">${esc(msg)}</a><span class="when">${ago(w.run_started_at ?? w.created_at)}</span><span class="meta">${esc(w.name)} · ${esc(w.head_sha.slice(0, 7))}${st === "running" ? " · running now" : ""}</span></li>`;

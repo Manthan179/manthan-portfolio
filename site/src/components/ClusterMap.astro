@@ -12,7 +12,7 @@
   <div class="demo-badge" id="cmap-demo-badge" hidden><span class="demo-dot" aria-hidden="true"></span>Demo · replay of a real recorded run</div>
   <div class="cmap-stage" id="cmap-stage">
     <svg class="wires" id="cmap-wires" aria-hidden="true"><g id="cmap-lines"></g><g id="cmap-packets"></g></svg>
-    <div class="tier"><div class="node" data-n="you"><span class="ico" aria-hidden="true">◎</span><b>Your browser</b><small>polling every 2 s</small></div></div>
+    <div class="tier"><div class="node" data-n="you"><span class="ico" aria-hidden="true">◎</span><b>Your browser</b><small id="cmap-poll">polling every 2 s</small></div></div>
     <div class="tier"><div class="node" data-n="edge"><span class="ico" aria-hidden="true">☁</span><b>Cloudflare edge</b><small>TLS · rate limit</small></div></div>
     <div class="cluster">
       <span class="cluster-label mono" id="cmap-cluster-label">k3s · free ARM node · Oracle Cloud Montréal</span>
@@ -275,7 +275,8 @@
     $("cmap-demo").hidden = !demo;
     $("cmap-demo-badge").hidden = !demo;
     if (demo) {
-      $("cmap-cluster-label").textContent = "k3s · recorded run from my lab (kind)";
+      $("cmap-cluster-label").textContent = "Target architecture · pods replay a recorded run";
+      $("cmap-poll").textContent = "recorded run";
       podsEl.setAttribute("aria-label", "The API's pods, from the recorded run. Use Delete a pod to replay a deletion.");
     }
     root.querySelector(".legend .t-you")!.textContent = demo ? "recorded requests" : "your requests";

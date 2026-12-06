@@ -149,7 +149,7 @@ section { padding: 96px 0; position: relative; }
 .hero-metric b { font: 650 1.9rem/1.1 var(--font); letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; }
 .hero-metric span { font-size: 0.85rem; color: var(--ink-3); }
 .crumbs { font: 0.85rem var(--mono); margin-bottom: 22px; color: var(--ink-3); }
-.crumbs a { color: var(--ink-2); }
+.crumbs a { color: var(--ink-2); display: inline-block; padding: 12px 4px; margin: -12px 0; }
 .next-prev { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 56px; }
 .next-prev a { display: block; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); background: var(--surface); transition: border-color 0.15s; }
 .next-prev a:hover { border-color: var(--line-2); }

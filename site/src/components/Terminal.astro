@@ -11,7 +11,7 @@ const chips = ["kubectl get pods", "kubectl delete pod --random", "curl /api/sta
   </div>
   <div class="term-body" id="term-body" tabindex="-1">
     <div class="term-out" id="term-out" role="log" aria-live="polite" aria-label="Terminal output">
-      <p class="dim">Welcome. This terminal talks to the cluster behind this site.</p>
+      <p class="dim" id="term-welcome">Welcome. This terminal talks to the cluster behind this site.</p>
       <p class="dim">Click a command below, or type one. Try <b>help</b>.</p>
     </div>
     <form class="term-line" id="term-form" autocomplete="off">
@@ -73,7 +73,7 @@ const chips = ["kubectl get pods", "kubectl delete pod --random", "curl /api/sta
     return [head, ...rows].join("\n");
   }
 
-  const help = `<span class="dim">Available (each one calls the live API):</span>
+  const help = () => `<span class="dim">Available (${lab.demo ? "answers from the recorded run" : "each one calls the live API"}):</span>
   <b>kubectl get pods</b> [-o wide]      list the API's pods
   <b>kubectl delete pod</b> &lt;name|--random&gt;  delete one and watch it come back
   <b>kubectl get deploy</b>             replica summary
@@ -89,10 +89,10 @@ const chips = ["kubectl get pods", "kubectl delete pod --random", "curl /api/sta
     print(esc(cmd), "cmd");
     const [a, b, c, d] = cmd.split(" ");
     try {
-      if (cmd === "help" || cmd === "?") return print(help);
+      if (cmd === "help" || cmd === "?") return print(help());
       if (cmd === "clear") { out.replaceChildren(); return; }
       if (cmd === "whoami") return print("visitor (read-only, plus permission to delete pulse pods)");
-      if (cmd === "about") return print("Manthan Prajapati, DevOps / SRE engineer in Montreal.\nThis lab: k3s for Oracle Cloud's free tier, Terraform + Ansible, GitOps, Alloy → Grafana Cloud.\nSource: github.com/Manthan179/manthan-portfolio");
+      if (cmd === "about") return print("Manthan Prajapati, DevOps / SRE engineer in Montreal.\nThis lab: k3s for Oracle Cloud's free tier, Terraform + Ansible, Argo CD set up for GitOps, Alloy → Grafana Cloud.\nSource: github.com/Manthan179/manthan-portfolio");
       if (a === "kubectl" && b === "get" && (c === "pods" || c === "po" || c === "pod")) {
         await lab.pollPods();
         if (lab.state === "down") return print("Unable to connect to the server: the lab is resting right now (it runs on one free server). Try again later.", "warn p");
@@ -124,13 +124,18 @@ const chips = ["kubectl get pods", "kubectl delete pod --random", "curl /api/sta
       if (a === "kubectl") return print(`This sandbox allows get pods, get deploy and delete pod. "${esc(cmd)}" would need more RBAC than the API's ServiceAccount has, by design.`, "warn p");
       if (a === "curl" && b && /\/api\/(status|slo|pods)$/.test(b)) {
         const r = await lab.call(b.slice(b.indexOf("/api/")));
-        return print(esc(JSON.stringify(r, null, 2)));
+        print(esc(JSON.stringify(r, null, 2)));
+        if (lab.demo && b.endsWith("/slo")) print("(recorded: the \"_7d\" fields cover the ~6 h the lab had been running, including a planned game day)", "dim p");
+        return;
       }
       if (cmd === "slo") {
         const m = await lab.call("/api/slo");
         const pct = (v: number | null) => (v == null ? "n/a" : (v * 100).toFixed(3) + " %");
-        const note = m.availability_7d != null && m.availability_7d < 0.995 ? "\n(the 7-day window includes a planned game day, when half the requests failed on purpose)" : "";
-        return print(`availability (7d)   ${pct(m.availability_7d)}   target 99.5 %\np95 latency (1h)    ${m.p95_latency_ms_1h == null ? "n/a" : Math.round(m.p95_latency_ms_1h) + " ms"}   target < 300 ms\nrequests / min      ${m.requests_per_min == null ? "n/a" : Math.round(m.requests_per_min)}\npods killed (7d)    ${m.chaos_kills_7d == null ? "n/a" : Math.round(m.chaos_kills_7d)}${note}`);
+        const win = lab.demo ? "(rec.)" : "(7d) ";
+        const note = lab.demo
+          ? "\n(rec.) = the recorded window, about 6 h, which includes a planned game day when half the requests failed on purpose"
+          : m.availability_7d != null && m.availability_7d < 0.995 ? "\n(the 7-day window includes a planned game day, when half the requests failed on purpose)" : "";
+        return print(`availability ${win} ${pct(m.availability_7d)}   target 99.5 %\np95 latency (1h)    ${m.p95_latency_ms_1h == null ? "n/a" : Math.round(m.p95_latency_ms_1h) + " ms"}   target < 300 ms\nrequests / min      ${m.requests_per_min == null ? "n/a" : Math.round(m.requests_per_min)}\npods killed ${win}  ${m.chaos_kills_7d == null ? "n/a" : Math.round(m.chaos_kills_7d)}${note}`);
       }
       if (["rm", "sudo", "ssh", "sh", "bash", "cat", "ls"].includes(a)) return print("Nice try. This isn't a real shell: commands are translated to a few safe API calls. Type help.", "warn p");
       return print(`command not found: ${esc(a)}. Type help.`, "err p");
@@ -151,6 +156,7 @@ const chips = ["kubectl get pods", "kubectl delete pod --random", "curl /api/sta
   lab.on("state", (st) => {
     if (st === "demo") {
       document.getElementById("term-note")!.textContent = "demo: answers from a recorded run";
+      document.getElementById("term-welcome")!.textContent = "This terminal answers from a real recorded run of my lab.";
       const when = new Date(lab.recordedAt).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
       print(`Demo mode: answers come from a real run recorded on my Kubernetes lab (${when}). Nothing is generated.`, "warn p");
     }
