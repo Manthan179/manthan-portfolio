@@ -17,6 +17,6 @@ output "api_url" {
   value = "https://api.${var.domain}"
 }
 
-output "grafana_url" {
-  value = "https://grafana.${var.domain}"
+output "public_dashboard_note" {
+  value = "The public dashboard lives on Grafana Cloud (see site/src/lib/links.ts)."
 }

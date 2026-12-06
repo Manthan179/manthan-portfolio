@@ -23,10 +23,6 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "lab" {
         hostname = "api.${var.domain}"
         service  = "http://pulse.pulse.svc.cluster.local:80"
       },
-      {
-        hostname = "grafana.${var.domain}"
-        service  = "http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80"
-      },
       { service = "http_status:404" },
     ]
   }
@@ -37,8 +33,9 @@ data "cloudflare_zero_trust_tunnel_cloudflared_token" "lab" {
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.lab.id
 }
 
+# The dashboard is public on Grafana Cloud, so only the API goes through the tunnel.
 resource "cloudflare_dns_record" "tunnel" {
-  for_each = toset(["api", "grafana"])
+  for_each = toset(["api"])
   zone_id  = data.cloudflare_zone.site.zone_id
   name     = "${each.key}.${var.domain}"
   type     = "CNAME"

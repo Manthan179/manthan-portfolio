@@ -77,7 +77,7 @@ const chips = ["kubectl get pods", "kubectl delete pod --random", "curl /api/sta
   <b>kubectl delete pod</b> &lt;name|--random&gt;  delete one and watch it come back
   <b>kubectl get deploy</b>             replica summary
   <b>curl /api/status</b>               version, commit, which pod answered
-  <b>curl /api/slo</b>                  raw SLO numbers from Prometheus
+  <b>curl /api/slo</b>                  raw SLO numbers (Prometheus, Grafana Cloud)
   <b>slo</b>                            the same, human-readable
   <b>whoami</b> · <b>about</b> · <b>clear</b>`;
 
@@ -91,7 +91,7 @@ const chips = ["kubectl get pods", "kubectl delete pod --random", "curl /api/sta
       if (cmd === "help" || cmd === "?") return print(help);
       if (cmd === "clear") { out.replaceChildren(); return; }
       if (cmd === "whoami") return print("visitor (read-only, plus permission to delete pulse pods)");
-      if (cmd === "about") return print("Manthan Prajapati, DevOps / SRE engineer in Montreal.\nThis lab: k3s on Oracle Cloud, Terraform + Ansible, Argo CD, Prometheus + Grafana + Loki.\nSource: github.com/Manthan179/manthan-portfolio");
+      if (cmd === "about") return print("Manthan Prajapati, DevOps / SRE engineer in Montreal.\nThis lab: k3s on two free Oracle Cloud VMs, Terraform + Ansible, Argo CD, Alloy → Grafana Cloud.\nSource: github.com/Manthan179/manthan-portfolio");
       if (a === "kubectl" && b === "get" && (c === "pods" || c === "po" || c === "pod")) {
         await lab.pollPods();
         if (lab.state === "down") return print("Unable to connect to the server: the lab is resting right now (it runs on one free server). Try again later.", "warn p");

@@ -13,12 +13,19 @@ disable:
   - servicelb
   - metrics-server
 secrets-encryption: true
-# API audit logging is left off on purpose here: on a 1 GB node the extra disk
-# writes made the datastore time out (see docs/adr/0005).
 kube-apiserver-arg:
+{% if ansible_memtotal_mb > 4000 %}
+  # Audit log: who changed what (metadata only).
+  - "audit-log-path=/var/log/k3s-audit.log"
+  - "audit-log-maxage=7"
+  - "audit-policy-file=/etc/rancher/k3s/audit-policy.yaml"
+{% else %}
+  # Small node: no audit log (its disk writes made the datastore time out on
+  # 1 GB VMs, docs/adr/0005) and small API caches.
   - "default-watch-cache-size=10"
   - "max-requests-inflight=100"
   - "max-mutating-requests-inflight=50"
+{% endif %}
 kube-controller-manager-arg:
   - "terminated-pod-gc-threshold=10"
 kubelet-arg:

@@ -1,6 +1,6 @@
 # 0001: Run the lab on k3s, on Oracle Cloud's always-free ARM tier
 
-**Status:** accepted · **Date:** 2026-12-06
+**Status:** accepted, sizing superseded by [ADR 0005](0005-free-micro-vms-and-grafana-cloud.md) · **Date:** 2026-12-06
 
 ## Context
 The portfolio has to show Kubernetes and observability working live, for $0 or close to it, for months. Managed Kubernetes (EKS, GKE, AKS) charges for the control plane or the nodes. A cluster on a laptop isn't reachable from the internet and sleeps.

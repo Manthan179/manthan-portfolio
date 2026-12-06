@@ -28,6 +28,12 @@ variable "admin_cidr" {
   }
 }
 
+variable "micro_count" {
+  description = "Number of Always Free AMD micro VMs (0-2)."
+  type        = number
+  default     = 0
+}
+
 variable "arm_enabled" {
   description = "Create the optional 4 OCPU / 24 GB ARM node (needs Oracle capacity)."
   type        = bool
@@ -45,7 +51,6 @@ variable "instance_memory_gb" {
   default = 24
 }
 
-variable "budget_alert_email" { type = string }
 
 variable "cloudflare_account_id" { type = string }
 
@@ -57,4 +62,18 @@ variable "domain" {
 variable "github_pages_host" {
   type    = string
   default = "manthan179.github.io"
+}
+
+# Grafana Cloud (monitoring backend). Tokens are sensitive: set via TF_VAR_* only.
+variable "gc_prom_url" { type = string }
+variable "gc_prom_user" { type = string }
+variable "gc_loki_url" { type = string }
+variable "gc_loki_user" { type = string }
+variable "gc_write_token" {
+  type      = string
+  sensitive = true
+}
+variable "gc_read_token" {
+  type      = string
+  sensitive = true
 }

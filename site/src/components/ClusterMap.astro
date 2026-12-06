@@ -14,13 +14,13 @@
     <div class="tier"><div class="node" data-n="you"><span class="ico" aria-hidden="true">◎</span><b>Your browser</b><small>polling every 2 s</small></div></div>
     <div class="tier"><div class="node" data-n="edge"><span class="ico" aria-hidden="true">☁</span><b>Cloudflare edge</b><small>TLS · rate limit</small></div></div>
     <div class="cluster">
-      <span class="cluster-label mono">k3s · 1 ARM node · Oracle Cloud Montréal</span>
+      <span class="cluster-label mono">k3s · free ARM node · Oracle Cloud Montréal</span>
       <div class="tier two">
         <div class="node" data-n="tunnel"><b>cloudflared</b><small>outbound tunnel</small></div>
         <div class="node" data-n="svc"><b>Service pulse</b><small>load-balances</small></div>
       </div>
       <ul class="pods" id="cmap-pods" aria-label="The API's pods. Select one to delete it."></ul>
-      <p class="side mono" id="cmap-side">Prometheus scrapes every 15 s · Argo CD keeps 3 replicas</p>
+      <p class="side mono" id="cmap-side">Alloy ships metrics to Grafana Cloud · Argo CD keeps 3 replicas</p>
     </div>
   </div>
 
@@ -34,7 +34,7 @@
       <span>Delete a pod</span>
     </button>
   </div>
-  <p class="legend mono"><span class="k you"></span>your requests <span class="k all"></span>everyone else's (real rate from Prometheus)</p>
+  <p class="legend mono"><span class="k you"></span>your requests <span class="k all"></span>everyone else's (real rate from Grafana Cloud)</p>
   <div class="resting" id="cmap-offline" hidden>
     <div class="rec-wrap">
     <span class="rec-badge" aria-hidden="true"><span class="rec-dot"></span>Recording · not live</span>
@@ -45,8 +45,8 @@
     </video>
     </div>
     <div class="resting-text">
-      <p class="resting-title">The lab is resting right now</p>
-      <p>It runs on a single free cloud server, so now and then it's down for maintenance. Above is a recording of what you'd see: a pod gets deleted and Kubernetes replaces it in seconds. The buttons in the recording aren't clickable.</p>
+      <p class="resting-title">The live lab is offline right now</p>
+      <p>It runs on Oracle Cloud's free ARM server, and Oracle has no free capacity in Montréal at the moment. A <a href="https://github.com/Manthan179/manthan-portfolio/actions/workflows/provision.yml">GitHub Actions job</a> asks every 30 minutes, and the server sets itself up when it gets one. Above is a recording of what you'd see: a pod gets deleted and Kubernetes replaces it in seconds. The buttons in the recording aren't clickable.</p>
       <p class="muted" id="cmap-video-note">Recorded on a local test copy of the lab, December 2026.</p>
       <p>Everything else on this page works. You can also read <a href="/work/this-site/">how the lab is built</a>.</p>
     </div>
@@ -290,7 +290,7 @@
     const v = $<HTMLVideoElement>("cmap-video");
     if (s === "down") { if (reduced) v.controls = true; else v.play().catch(() => (v.controls = true)); } else v.pause();
     const n = lab.pods.filter((p) => p.ready && !p.terminating).length;
-    $("cmap-status").textContent = s === "up" ? `Live · ${n} of ${n} pods ready` : s === "recovering" ? `Self-healing · ${n} of 3 ready` : s === "down" ? "Lab resting · showing a recording" : "Connecting…";
+    $("cmap-status").textContent = s === "up" ? `Live · ${n} of ${n} pods ready` : s === "recovering" ? `Self-healing · ${n} of 3 ready` : s === "down" ? "Lab offline · showing a recording" : "Connecting…";
   });
   lab.on("pods", () => {
     if (lab.state === "up" || lab.state === "recovering") {

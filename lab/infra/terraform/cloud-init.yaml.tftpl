@@ -1,0 +1,19 @@
+#cloud-config
+# First boot: write the lab's secrets (root-only), then let the server configure
+# itself from the public repo with ansible-pull. Log: /var/log/portfolio-lab-bootstrap.log
+write_files:
+  - path: /etc/portfolio-lab/secrets.yml
+    permissions: "0600"
+    owner: root:root
+    content: |
+      vault_cloudflared_token: "${cloudflared_token}"
+      vault_gc_prom_url: "${gc_prom_url}"
+      vault_gc_prom_user: "${gc_prom_user}"
+      vault_gc_loki_url: "${gc_loki_url}"
+      vault_gc_loki_user: "${gc_loki_user}"
+      vault_gc_write_token: "${gc_write_token}"
+      vault_gc_read_token: "${gc_read_token}"
+runcmd:
+  - [bash, -c, "apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -yq ansible-core git >>/var/log/portfolio-lab-bootstrap.log 2>&1"]
+  - [bash, -c, "ansible-galaxy collection install ansible.posix >>/var/log/portfolio-lab-bootstrap.log 2>&1"]
+  - [bash, -c, "ANSIBLE_ROLES_PATH=/opt/portfolio-lab/lab/ansible/roles ansible-pull -U ${repo_url} -C main -d /opt/portfolio-lab -i localhost, lab/ansible/local.yml -e @/etc/portfolio-lab/secrets.yml >>/var/log/portfolio-lab-bootstrap.log 2>&1"]

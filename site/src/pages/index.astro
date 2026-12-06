@@ -13,7 +13,7 @@ const proof = [
 ];
 const skills = [
   { area: "Kubernetes", items: ["k3s", "Helm", "Argo CD", "RBAC", "NetworkPolicy"], href: "#lab", where: "Running live above" },
-  { area: "Observability", items: ["Prometheus", "Grafana", "Loki", "Alertmanager", "SLOs"], href: "/work/this-site/", where: "Public dashboard" },
+  { area: "Observability", items: ["Prometheus", "Grafana", "Loki", "Alloy", "SLOs"], href: "/work/this-site/", where: "Public dashboard" },
   { area: "AWS", items: ["ECS Fargate", "RDS", "VPC", "Lambda", "Cognito", "IAM"], href: "/work/on-demand-dev-environment/", where: "Dev environment case" },
   { area: "Infrastructure as code", items: ["Terraform", "OpenTofu", "CloudFormation", "Ansible"], href: "/work/per-client-aws-accounts/", where: "Per-client accounts case" },
   { area: "CI/CD", items: ["GitHub Actions", "GitLab CI", "OIDC", "Trivy"], href: "/work/release-hardening-on-prem/", where: "Release hardening case" },
@@ -71,14 +71,14 @@ const skills = [
           <div class="card stack">
             <h3>What's running</h3>
             <ul class="stack-list">
-              <li><span>Infrastructure</span>Terraform · Oracle Cloud · Cloudflare</li>
+              <li><span>Infrastructure</span>Terraform · Oracle Cloud free tier · Cloudflare</li>
               <li><span>Server</span>Ansible · Ubuntu · k3s</li>
               <li><span>Delivery</span>GitHub Actions → GHCR → Argo CD</li>
-              <li><span>Observability</span>Prometheus · Grafana · Loki</li>
+              <li><span>Observability</span>Alloy → Grafana Cloud (Prometheus, Loki)</li>
               <li><span>Cost</span>$0 a month, with a budget alert at $1</li>
             </ul>
             <div class="stack-links">
-              <a class="btn sm" href="https://grafana.manthanprajapati.com">Open Grafana ↗</a>
+              <a class="btn sm" href="https://noblelilac2134.grafana.net/public-dashboards/0b27e4ccae62484c8f089557afcfe04e">Open the live dashboard ↗</a>
               <a class="btn sm" href="/work/this-site/">How it's built</a>
             </div>
           </div>
