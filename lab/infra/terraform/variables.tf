@@ -5,7 +5,7 @@ variable "private_key_path" { type = string }
 
 variable "region" {
   type    = string
-  default = "ca-toronto-1"
+  default = "ca-montreal-1"
 }
 
 variable "compartment_ocid" {
